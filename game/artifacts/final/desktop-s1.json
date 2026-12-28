@@ -1,0 +1,60 @@
+{
+  "url": "http://127.0.0.1:5188/?test",
+  "mode": "desktop",
+  "state": "s1",
+  "requestedState": "s1",
+  "appliedState": "s1",
+  "runId": "final",
+  "seed": null,
+  "screenshotPath": "artifacts/final/desktop-s1.png",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "softwareRendered": true
+  },
+  "result": {
+    "ok": true,
+    "reason": "nonblank",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720
+    },
+    "drawingBuffer": {
+      "width": 1280,
+      "height": 720
+    },
+    "alphaPixels": 4096,
+    "variance": 246,
+    "colorBuckets": 192,
+    "metrics": {
+      "colorBuckets": 249,
+      "colorEntropyBits": 4.94,
+      "edgeDensity": 0.308,
+      "luminance": {
+        "mean": 36.3,
+        "p5": 0,
+        "p95": 98.3,
+        "contrast": 98.3
+      },
+      "dominantColorShare": 0.269,
+      "nonBackgroundShare": 0.731
+    },
+    "renderBudget": null,
+    "diagnostics": {
+      "scene": 0,
+      "tris": 182400,
+      "calls": 74,
+      "textures": 47,
+      "geometries": 50,
+      "dpr": 1,
+      "lid": 0,
+      "log": 1
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0
+}

@@ -35,7 +35,7 @@ export class Stage {
     for (const [k, g] of this.gltf) if (!names.includes(k)) { g.scene.traverse((n) => { if (n.isMesh) { n.geometry.dispose(); for (const x of Object.values(n.material)) if (x?.isTexture) { x.dispose(); x.source?.data?.close?.(); } n.material.dispose(); } }); this.gltf.delete(k); }
     await Promise.all([...new Set(names)].filter((n) => !this.gltf.has(n)).map(async (n) => { const g = await this.L.loadAsync(`${this.base}people/${n}.glb`); prepare(g.scene, n); this.gltf.set(n, g); }));
   }
-  person(n, o = {}) { const h = new Human(this.gltf.get(n), this.moves, this.tex, o); h.at(o.x ?? 0, o.y ?? 0, o.z ?? 0, o.yaw ?? 0); (o.on ?? this.scene).add(h.root); this.people.push(h); return h; }
+  person(n, o = {}) { const h = new Human(this.gltf.get(n), this.moves, this.tex, o); h.at(o.x ?? 0, o.y ?? 0, o.z ?? 0, o.yaw ?? 0); (o.on ?? this.scene).add(h.root); this.people.push(h); if (n.endsWith('_lo')) for (const m of h.meshes) if (m.material.name === 'Skin' || m.name === 'Body') m.castShadow = false; /* in a crowd the clothes and hair make the shadow */ return h; }
   async sky(name, { yaw = 0, gain = 1, tint = [1, 1, 1], sat = 1, env = 1, sun = 0.55, shadow = 0.62, moon } = {}) {
     const s = (this.skyNow = await loadSky(this.r, `${this.base}sky/`, name, { yaw, maxW: this.mobile ? 4096 : 6144 })); s.u.gain.value = gain; s.u.tint.value.set(...tint); s.u.sat.value = sat; s.shadow.material.opacity = shadow; this.scene.add(s.group); this.scene.environment = s.env; this.scene.environmentIntensity = env;
     if (s.sun && !moon) this.light(s.sun.dir, s.sun.color, s.sun.power * sun); else if (moon) this.light(new T.Vector3(...moon.dir), new T.Color(moon.color), moon.power); return s;

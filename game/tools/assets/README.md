@@ -13,5 +13,6 @@ Set `ASSET_DIR` to a working folder that contains:
 | --- | --- |
 | `chars.py <name>` | one character from `specs.py`: body, simulated robe, hair, face morphs. `<name>_lo` is the crowd version |
 | `moves.py <clips>` | motion capture retargeted to the game skeleton |
+| `shrink.py ../../public/assets/people` | run last: halves the pictures of everyone but the lead, for phone memory |
 | `sky.py <hdri> <exposure>` | panorama, light probe and sun data |
 | `set_*.py` | one set with its light baked in, using `setlib.py` |

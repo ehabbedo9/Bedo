@@ -1,0 +1,60 @@
+{
+  "url": "http://127.0.0.1:5188/?test",
+  "mode": "mobile",
+  "state": "s7",
+  "requestedState": "s7",
+  "appliedState": "s7",
+  "runId": "final",
+  "seed": null,
+  "screenshotPath": "artifacts/final/mobile-s7.png",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "softwareRendered": true
+  },
+  "result": {
+    "ok": true,
+    "reason": "nonblank",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 664
+    },
+    "drawingBuffer": {
+      "width": 682,
+      "height": 1162
+    },
+    "alphaPixels": 4111,
+    "variance": 228,
+    "colorBuckets": 144,
+    "metrics": {
+      "colorBuckets": 188,
+      "colorEntropyBits": 5.53,
+      "edgeDensity": 0.487,
+      "luminance": {
+        "mean": 53,
+        "p5": 4,
+        "p95": 110.7,
+        "contrast": 106.7
+      },
+      "dominantColorShare": 0.113,
+      "nonBackgroundShare": 0.887
+    },
+    "renderBudget": null,
+    "diagnostics": {
+      "scene": 6,
+      "tris": 261896,
+      "calls": 34,
+      "textures": 52,
+      "geometries": 25,
+      "dpr": 1.75,
+      "lid": 0,
+      "log": 1
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0
+}

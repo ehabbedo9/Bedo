@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "runId": "final",
+  "captures": [
+    {
+      "mode": "mobile",
+      "state": "s1",
+      "report": "artifacts/final/mobile-s1.json"
+    },
+    {
+      "mode": "mobile",
+      "state": "s4",
+      "report": "artifacts/final/mobile-s4.json"
+    },
+    {
+      "mode": "mobile",
+      "state": "s7",
+      "report": "artifacts/final/mobile-s7.json"
+    },
+    {
+      "mode": "mobile",
+      "state": "s8",
+      "report": "artifacts/final/mobile-s8.json"
+    },
+    {
+      "mode": "mobile",
+      "state": "s9",
+      "report": "artifacts/final/mobile-s9.json"
+    },
+    {
+      "mode": "desktop",
+      "state": "s1",
+      "report": "artifacts/final/desktop-s1.json"
+    },
+    {
+      "mode": "desktop",
+      "state": "s6",
+      "report": "artifacts/final/desktop-s6.json"
+    }
+  ],
+  "artifacts": [
+    "public/assets/people/jesus.glb",
+    "CREDITS.md",
+    "docs/prompt.md",
+    "docs/before-your-eyes.md"
+  ]
+}

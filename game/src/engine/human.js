@@ -49,17 +49,17 @@ function clothMaterial(o, tex) {
         vec3 cl = base * mix( weave * 1.5 * mix( .8, 1.12, slub ), vec3( .8 + .4 * slub ), metalK );
         cl *= mix( .42, 1.06, fold * fold );
         cl = mix( cl, dust * .8, pc.b * dustK * ( .55 + .9 * slub ) );
-        float wl = smoothstep( wet + .06, wet - .06, vRest.y ) * step( .001, wet ); cl *= mix( 1., .42, wl );
-        diffuseColor.rgb = cl;`)
+        float wl = smoothstep( wet + .06, wet - .06, vRest.y ) * step( .001, wet ); cl *= mix( 1., .58, wl );
+        if ( ! gl_FrontFacing ) cl *= .5; diffuseColor.rgb = cl;`)
       .replace('#include <color_fragment>', '')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( .96, .45, wl ), .5 + .3 * weave.g, metalK );')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( .96, .80, wl ), .5 + .3 * weave.g, metalK );')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalK * .85;')
       .replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replace(/vNormalMapUv/g, '( vNormalMapUv * 9. )'))
       // soft fuzz at grazing angles, as on wool and coarse linen
       .replace('#include <opaque_fragment>', 'float fz = pow( 1. - abs( dot( normalize( vViewPosition ), normal ) ), 3. ); outgoingLight += ( 1. - metalK ) * fz * .10 * diffuseColor.rgb * ( irradianceFuzz() );\n#include <opaque_fragment>')
       .replace('void main() {', 'vec3 irradianceFuzz() { return ambientLightColor + vec3( .8 ); }\nvoid main() {');
   };
-  m.customProgramCacheKey = () => 'cloth3';
+  m.customProgramCacheKey = () => 'cloth5';
   return m;
 }
 
@@ -73,8 +73,14 @@ export function prepare(scene, name) {
       const y = P.getY(i); if (!only || y > Y[0]) continue; count++; let k = 0; while (k < 2 && y < Y[k + 1]) k++; const f = T.MathUtils.clamp((Y[k] - y) / (Y[k] - Y[k + 1]), 0, 1); si.set([chain[k], chain[k + 1], 0, 0], i * 4); sw.set([1 - f, f, 0, 0], i * 4); }
     if (count > 40) { g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); } g.userData.veil = true;
   });
+  scene.traverse((n) => { // short hair sits a little proud of the skull, and a mantle a little proud of the robe, so neither shows through the other
+    if (!n.isSkinnedMesh || n.geometry.userData.proud) return; const k = n.material.name.replace(/[.\d_]+$/, ''), g = n.geometry, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, U = g.attributes.uv, a = new T.Vector3(), b = new T.Vector3(); g.userData.proud = true;
+    if (k === 'Hair' && SHORT[name.replace('_lo', '')]) { const c = new T.Vector3(); let m = 0; for (let i = 0; i < P.count; i++) if (U.getX(i) < 0.5) { c.add(a.fromBufferAttribute(P, i)); m++; } c.divideScalar(m); c.y -= 0.03; for (let i = 0; i < P.count; i++) if (U.getX(i) < 0.5) { a.fromBufferAttribute(P, i); b.copy(a).sub(c).normalize(); a.addScaledVector(b, SHORT[name.replace('_lo', '')]); P.setXYZ(i, a.x, a.y, a.z); } P.needsUpdate = true; }
+    if (k === 'Cloth') { for (let i = 0; i < P.count; i++) if (Math.floor(C.getY(i) * 4 + 0.5) === 1) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(N, i); a.addScaledVector(b, 0.011); P.setXYZ(i, a.x, a.y, a.z); } P.needsUpdate = true; }
+  });
   growBeard(scene, name);
 }
+const SHORT = { peter: 0.011, judas: 0.004, soldier: 0.003, boy: 0.003 };
 
 // ---------- people ----------
 const CROSSFADE = 0.45;

@@ -6,6 +6,11 @@ on:
       - "game/index.html"
       - "game/src/**"
       - "game/public/**"
+      - "game/tools/android/**"
+      - "game/package-lock.json"
+      - "game/capacitor.config.json"
+      - "game/vite.config.js"
+      - ".github/workflows/game-apk.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,12 +33,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Check the Gospel text word for word
+        run: node tools/check-text.mjs
       - name: Build web bundle
         run: |
           npm ci
           npm run build
       - name: Generate Android project
-        run: npx cap add android
+        run: |
+          npx cap add android
+          node tools/android/apply.mjs android
       - name: Build debug APK
         working-directory: game/android
         run: ./gradlew assembleDebug --no-daemon
@@ -41,4 +50,9 @@ jobs:
         with:
           name: game-debug-apk
           path: game/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-web
+          path: game/dist
           if-no-files-found: error

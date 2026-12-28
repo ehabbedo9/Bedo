@@ -5,7 +5,7 @@ export default {
     const w = { s }, sky = await s.sky('lakeside', { yaw: 1.15, sun: 0.5, env: 1.5 }); w.sky = sky;
     w.bap = put(s, 'baptist', -0.35, -3.7, 0.25, { clip: 'Stand', y: -0.78 }); w.j = put(s, 'jesus', 3.4, -1.9, -1.2, { clip: 'Clasp', mantle: 0x70402f }); w.bap.cloth.userData.u.wet.value = 0.98;
     w.crowd = [put(s, 'woman', -2.35, -2.2, to(-2.35, -2.2, -0.35, -3.7), { clip: 'Clasp' }), put(s, 'elder_lo', -3.0, -2.9, to(-3, -2.9, -0.35, -3.7), { clip: 'Stand' }), put(s, 'boy', -1.75, -1.75, to(-1.75, -1.75, -0.35, -3.7), { clip: 'Stand' }), put(s, 'shepherd_lo', 2.5, -2.6, to(2.5, -2.6, -0.35, -3.7), { clip: 'Clasp' })];
-    w.water = s.keep(shallows({ sky, at: [0, -6.0], r: 6.4, sun: sky.sun?.dir })); w.water.ring(0, -0.35, -3.7, 0.55);
+    w.water = s.keep(shallows({ sky, at: [0, -5.6], r: 9, sun: sky.sun?.dir })); w.water.ring(0, -0.35, -3.7, 0.55);
     w.shaft = s.keep(shaft(0xfff0cf, 1.5, 15, 0)); w.shaft.position.set(0.35, 6.8, -3.75); w.glow = s.keep(glow(0xfff1d6, 13, 0, { hard: 1.6, rays: 0.4 })); w.glow.position.set(0.35, 9, -12); w.dove = s.keep(dove()); w.dove.position.set(0.35, 9, -8); w.dove.visible = false;
     s.light(sky.sun.dir, sky.sun.color, sky.sun.power * 0.75, 6); s.aim(V(0, 0.4, -3.2)); s.view([0, 1.62, 0.2], 0.0, -0.05, { limY: 1.3, limP: 0.5, fov: 46 }); return w;
   },

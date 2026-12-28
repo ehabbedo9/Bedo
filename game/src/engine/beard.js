@@ -25,15 +25,19 @@ export function beardMaterial(rgb) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fur; varying vec2 vFur, vSk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFur = fur; vSk = uv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vFur, vSk; vec3 h3( vec2 p ){ vec3 a = fract( vec3( p.xyx ) * vec3( .1031, .1030, .0973 ) ); a += dot( a, a.yxz + 33.33 ); return fract( ( a.xxy + a.yzz ) * a.zyx ); }`)
+      varying vec2 vFur, vSk; vec3 h3( vec2 p ){ vec3 a = fract( vec3( p.xyx ) * vec3( .1031, .1030, .0973 ) ); a += dot( a, a.yxz + 33.33 ); return fract( ( a.xxy + a.yzz ) * a.zyx ); }
+      float vn( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( h3( i ).x, h3( i + vec2( 1, 0 ) ).x, f.x ), mix( h3( i + vec2( 0, 1 ) ).x, h3( i + vec2( 1, 1 ) ).x, f.x ), f.y ); }
+      float grows( vec2 s ){ s += ( vec2( vn( s * 210. ), vn( s * 210. + 31. ) ) - .5 ) * vec2( .0045, .006 ); float u = s.x, d = abs( s.y - .517 ), edge = .108 - 1.116 * ( u - .845 );
+        float cheek = smoothstep( .836, .858, u ) * smoothstep( edge - .010, edge + .010, d ), lip = max( smoothstep( .03, .045, d ), smoothstep( .8885, .893, u ) ), top = u < .888 ? cheek : u < .9 ? lip : 1.;
+        float lips = smoothstep( .92, 1.3, length( vec2( ( u - .907 ) / .0098, d / .031 ) ) ), soul = u > .914 && u < .924 && d > .008 && d < .03 ? .45 : 1.; return top * lips * soul * ( 1. - smoothstep( .116, .133, d ) ) * ( 1. - smoothstep( .950, .974, u + d * .1 ) ); }`)
       .replace('#include <color_fragment>', `
-      float h = vFur.x, k = vFur.y; vec2 g = vSk * 520.; vec2 c0 = floor( g / 5. ), f0 = fract( g / 5. ); f0 = f0 * f0 * ( 3. - 2. * f0 );
+      float h = vFur.x, k = grows( vSk ); vec2 g = vSk * 520.; vec2 c0 = floor( g / 5. ), f0 = fract( g / 5. ); f0 = f0 * f0 * ( 3. - 2. * f0 );
       vec2 cl = mix( mix( h3( c0 ).xy, h3( c0 + vec2( 1, 0 ) ).xy, f0.x ), mix( h3( c0 + vec2( 0, 1 ) ).xy, h3( c0 + vec2( 1, 1 ) ).xy, f0.x ), f0.y ) - .5;
       vec2 q = g + cl * h * 4.2, c = floor( q ), f = fract( q ) - .5; vec3 r = h3( c + 7. ); float len = k * ( .45 + .55 * r.x ), away = length( f - ( r.yz - .5 ) * .5 );
       float hair = step( h, len ) * smoothstep( .56 - .34 * h / max( len, .01 ), .30 - .26 * h / max( len, .01 ), away ), far = clamp( max( fwidth( g.x ), fwidth( g.y ) ) * 1.1 - .35, 0., 1. );
       float mean = smoothstep( h * .92, h * .92 + .30, k ) * ( .84 - .62 * h ); diffuseColor.a = mix( hair, mean, far ); if ( diffuseColor.a < .04 ) discard;
-      diffuseColor.rgb *= ( .30 + .95 * h ) * ( .7 + .6 * mix( r.y, .5, far ) );`)
+      diffuseColor.rgb *= ( .30 + .95 * h ) * ( .7 + .6 * mix( r.y, .22, far ) );`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= .35; reflectedLight.indirectSpecular *= .3;');
   };
-  m.customProgramCacheKey = () => 'beard2'; return m;
+  m.customProgramCacheKey = () => 'beard4'; return m;
 }

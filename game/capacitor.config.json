@@ -1,5 +1,9 @@
 {
   "appId": "com.bedo.game",
-  "appName": "Bedo Game",
-  "webDir": "dist"
+  "appName": "شهود النور",
+  "webDir": "dist",
+  "backgroundColor": "#0c0906",
+  "plugins": {
+    "SystemBars": { "hidden": true, "style": "DARK", "initialViewportFitValueHint": "cover" }
+  }
 }

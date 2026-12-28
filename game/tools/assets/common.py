@@ -1,5 +1,5 @@
 import bpy,sys,os,addon_utils,importlib
-A=os.environ['ASSET_DIR']  # see README.md
+A=os.environ['ASSET_DIR']
 bpy.ops.wm.read_factory_settings(use_empty=True)
 ext=os.path.join(bpy.utils.user_resource('EXTENSIONS'),'user_default'); os.makedirs(ext,exist_ok=True)
 if not os.path.exists(ext+'/mpfb'): os.symlink(A+'/mpfb2/src/mpfb',ext+'/mpfb')

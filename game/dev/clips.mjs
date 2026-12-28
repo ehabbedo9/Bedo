@@ -1,0 +1,6 @@
+// prints where the hands are over time in each clip, to cut calm sub-clips
+import { createRequire } from 'module'; import { createServer } from 'vite'; const { chromium } = createRequire('/')('playwright');
+const v = await createServer({ server: { port: 5990, hmr: false }, logLevel: 'error' }); await v.listen(); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 64, height: 64 } });
+await p.goto('http://localhost:5990/dev/people.html?p=[{"n":"john"}]'); await p.waitForFunction('window.ready');
+for (const c of ['Idle', 'Talk', 'Weep', 'Sit', 'Kneel']) console.log(c, await p.evaluate((c) => { const h = window.H[0], act = h.play(c, 0, 0), out = []; const D = act.getClip().duration; for (let i = 0; i < 16; i++) { act.time = (D * i) / 16; h.update(0.0001); const f = (n) => { const q = h.bones[n].getWorldPosition(new h.root.position.constructor()); return [q.x, q.y, q.z].map((x) => x.toFixed(2)).join(','); }; out.push((D * i / 16).toFixed(1) + ': L' + f('LeftHand') + ' R' + f('RightHand') + ' H' + f('Head')); } return D.toFixed(1) + '\n' + out.join('\n'); }, c));
+await b.close(); await v.close(); process.exit(0);

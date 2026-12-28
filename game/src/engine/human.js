@@ -93,7 +93,7 @@ export class Human {
       const k = n.material.name.replace(/[.\d_]+$/, '');
       n.material = k === 'Skin' ? skinMaterial(n.material, o) : k === 'Hair' ? hairMaterial(n.material, o) : k === 'Cloth' ? clothMaterial(o, tex) : k === 'Beard' ? beardMaterial(n.userData.rgb) : n.material;
       if (k === 'Eyes') { n.material = n.material.clone(); n.material.roughness = 0.12; n.material.envMapIntensity = 1.2; }
-      if (k === 'Cloth') this.cloth = n.material;
+      if (k === 'Cloth') this.cloth = n.material; if (k === 'Beard') this.beard = n;
       n.castShadow = k !== 'Eyes' && k !== 'Beard'; n.receiveShadow = true;
       if (k === 'Hair') n.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: n.material.map, alphaTest: 0.42 });
       if (n.morphTargetDictionary) (this.morphs ??= []).push(n);

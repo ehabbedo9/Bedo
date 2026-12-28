@@ -69,9 +69,10 @@ export class Stage {
     if (this.focusOn && e.idle > 1.6) { const a = this.angles(this.focusOn.t), k = Math.min(1, dt * 1.1 * this.focusOn.k * Math.min(1, (e.idle - 1.6) / 1.2)); e.ty += (clamp(wrap(a.yaw - e.yaw), -e.limY, e.limY) - e.ty) * k; e.tp += (clamp(a.pitch - e.pitch, -e.limP, e.limP) - e.tp) * k; }
     let z = 1, f = 3; if (this.near && e.idle > 0.8) { f = this.pos(this.near.t, v).distanceTo(this.cam.getWorldPosition(w)); const tan = Math.tan((this.cam.fov * RAD) / 2) / e.z; z = clamp(0.44 / f / tan, this.near.min, 1); } const z0 = e.z; e.z = damp(e.z, z, z < e.z ? 1.3 : 0.9, dt); if (Math.abs(e.z - z0) > 1e-5) this.lens(); if (this.skyNow) { const u = this.skyNow.u; u.soft.value = clamp((1 - e.z) * 2.4, 0, 1); if (this.near) u.foc.value += (f - u.foc.value) * Math.min(1, dt * 3); }
     e.dy = damp(e.dy, e.ty, 11, dt); e.dp = damp(e.dp, e.tp, 11, dt);
-    for (const f of this.ticks) f(dt, this.time); for (const h of this.people) h.update(dt); for (const t of this.things) if (t.leaves) t.leaves.userData.time.value = this.time; this.place(); this.rig.updateMatrixWorld(true);
+    for (const f of this.ticks) f(dt, this.time); for (const h of this.people) { h.update(dt); if (h.beard) { const [n, k] = h.beard.geometry.userData.shells, d = h.headPos(v).distanceTo(this.cam.getWorldPosition(w)) * this.eye.z; h.beard.geometry.setDrawRange(0, k * Math.min(n, d < 1.6 ? 14 : d < 2.6 ? 9 : d < 4.5 ? 6 : 4)); } } for (const t of this.things) if (t.leaves) t.leaves.userData.time.value = this.time; this.place(); this.rig.updateMatrixWorld(true);
   }
-  render(dt) { this.film.render(this.scene, this.cam, dt); }
+  render(dt) { const sh = this.sun.shadow; sh.autoUpdate = false; if (this.ema < 21 || (this.odd = !this.odd)) sh.needsUpdate = true; // a phone that falls behind redraws shadows every other frame
+    this.film.render(this.scene, this.cam, dt); }
   // Keep the frame rate: resolution goes down first, and comes back when there is room.
   adapt(ms) { if (ms > 250) return; this.ema += (ms - this.ema) * 0.05; this.slow = this.ema > 30 ? this.slow + 1 : this.ema < 19 ? this.slow - 0.25 : this.slow * 0.98; if (this.slow > 45 && this.dpr > 0.75) { this.dpr = Math.max(0.75, this.dpr - 0.2); this.slow = 0; this.resize(); } else if (this.slow < -120 && this.dpr < this.dprMax) { this.dpr = Math.min(this.dprMax, this.dpr + 0.1); this.slow = 0; this.resize(); } }
 }

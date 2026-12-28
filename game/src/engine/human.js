@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
+import { growBeard, beardMaterial } from './beard.js';
+
 const V = () => new T.Vector3(), Q = () => new T.Quaternion();
 const a = V(), b = V(), c = V(), d = V(), e = V(), q0 = Q(), q1 = Q(), q2 = Q();
 const HEX = (h) => new T.Color(h);
@@ -21,7 +23,7 @@ function skinMaterial(src, o) {
 function hairMaterial(src, o) {
   const m = src.clone();
   m.transparent = false; m.alphaTest = 0.42; m.alphaToCoverage = true; m.side = T.DoubleSide; m.roughness = 0.82; m.envMapIntensity = 0.45; m.color = HEX(o.hair ?? 0xffffff);
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= vec3( .4, .33, .27 ); reflectedLight.indirectSpecular *= .35;').replace('#include <alphatest_fragment>', 'diffuseColor.a = clamp( ( diffuseColor.a - .42 ) / max( fwidth( diffuseColor.a ), .001 ) + .5, 0., 1. );\nif ( diffuseColor.a < .02 ) discard;'); }; m.customProgramCacheKey = () => 'hair';
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= vec3( .4, .33, .27 ); reflectedLight.indirectSpecular *= .35;').replace('#include <alphatest_fragment>', 'if ( vMapUv.x > .75 && vMapUv.y > .5 ) diffuseColor.a *= .52; else if ( vMapUv.x > .5 && vMapUv.y > .5 ) diffuseColor.a *= .86;\ndiffuseColor.a = clamp( ( diffuseColor.a - .42 ) / max( fwidth( diffuseColor.a ), .001 ) + .5, 0., 1. );\nif ( diffuseColor.a < .02 ) discard;'); }; m.customProgramCacheKey = () => 'hair2';
   return m;
 }
 // One draw call for robe, mantle, belt and metal. Vertex colour: r = fold shading, g = which piece, b = hem dust.
@@ -61,6 +63,19 @@ function clothMaterial(o, tex) {
   return m;
 }
 
+// ---------- once per loaded character ----------
+// A veil hangs from the head but rests on the back and hips; weighting it to the chest alone made it stick out like a board when someone kneels.
+export function prepare(scene, name) {
+  scene.traverse((n) => {
+    if (!n.isSkinnedMesh || n.material.name.replace(/[.\d_]+$/, '') !== 'Cloth' || n.geometry.userData.veil) return; const g = n.geometry, B = n.skeleton.bones, id = (k) => B.findIndex((b) => b.name === k), P = g.attributes.position, S = g.attributes.skinIndex, W = g.attributes.skinWeight, C = g.attributes.color, head = id('Head'), sp = id('Spine1'), chain = ['Spine1', 'Spine', 'LowerBack', 'Hips'].map(id);
+    const inv = n.skeleton.boneInverses.map((m) => new T.Matrix4().copy(m).invert().elements[13]), Y = chain.map((k) => inv[k]); Y[0] = inv[id('Neck')] - 0.06; let count = 0; const si = new Uint16Array(P.count * 4), sw = new Float32Array(P.count * 4);
+    for (let i = 0; i < P.count; i++) { let only = Math.floor(C.getY(i) * 4 + 0.5) === 1; for (let c = 0; c < 4; c++) { si[i * 4 + c] = S.getComponent(i, c); sw[i * 4 + c] = W.getComponent(i, c); if (sw[i * 4 + c] > 0.01 && si[i * 4 + c] !== head && si[i * 4 + c] !== sp) only = false; }
+      const y = P.getY(i); if (!only || y > Y[0]) continue; count++; let k = 0; while (k < 2 && y < Y[k + 1]) k++; const f = T.MathUtils.clamp((Y[k] - y) / (Y[k] - Y[k + 1]), 0, 1); si.set([chain[k], chain[k + 1], 0, 0], i * 4); sw.set([1 - f, f, 0, 0], i * 4); }
+    if (count > 40) { g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); } g.userData.veil = true;
+  });
+  growBeard(scene, name);
+}
+
 // ---------- people ----------
 const CROSSFADE = 0.45;
 export class Human {
@@ -70,10 +85,10 @@ export class Human {
       if (n.isBone) this.bones[n.name] = n;
       if (!n.isMesh) return;
       const k = n.material.name.replace(/[.\d_]+$/, '');
-      n.material = k === 'Skin' ? skinMaterial(n.material, o) : k === 'Hair' ? hairMaterial(n.material, o) : k === 'Cloth' ? clothMaterial(o, tex) : n.material;
+      n.material = k === 'Skin' ? skinMaterial(n.material, o) : k === 'Hair' ? hairMaterial(n.material, o) : k === 'Cloth' ? clothMaterial(o, tex) : k === 'Beard' ? beardMaterial(n.userData.rgb) : n.material;
       if (k === 'Eyes') { n.material = n.material.clone(); n.material.roughness = 0.12; n.material.envMapIntensity = 1.2; }
       if (k === 'Cloth') this.cloth = n.material;
-      n.castShadow = k !== 'Eyes'; n.receiveShadow = true;
+      n.castShadow = k !== 'Eyes' && k !== 'Beard'; n.receiveShadow = true;
       if (k === 'Hair') n.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: n.material.map, alphaTest: 0.42 });
       if (n.morphTargetDictionary) (this.morphs ??= []).push(n);
       n.boundingSphere = new T.Sphere(new T.Vector3(0, 0.9, 0), 1.7); n.computeBoundingSphere = () => {};
@@ -86,8 +101,9 @@ export class Human {
     this.mixer = new T.AnimationMixer(this.body); this.acts = {}; this.moves = moves;
     this.face = { blink: 0, talk: 0, sorrow: o.sorrow ?? 0, smile: o.smile ?? 0 };
     this.nextBlink = 1 + Math.random() * 4; this.blinkT = -1; this.talking = 0; this.phase = Math.random() * 10;
-    this.look = { at: null, k: 0, want: 0, p: V() }; this.arms = { Left: null, Right: null }; this.lean = 0; this.nod = 0; this.fix = [];
+    this.look = { at: null, k: 0, want: 0, p: V() }; this.arms = { Left: null, Right: null }; this.lean = 0; this.nod = 0; this.tuck = o.tuck ?? 0.13; this.fix = [];
     if (o.scale) this.body.scale.setScalar(o.scale);
+    if (o.build !== 0) { for (const k of ['LeftShoulder', 'RightShoulder']) this.bones[k].scale.setScalar(0.9); this.bones.Head.scale.setScalar(1.045); }
     this.play(o.clip ?? 'Clasp', 0, o.at);
   }
   play(name, fade = CROSSFADE, at, speed = 1) {
@@ -138,6 +154,7 @@ export class Human {
     B.Spine1.quaternion.multiply(q0.setFromAxisAngle(a.set(1, 0, 0), br + this.lean * 0.5)); B.Spine.quaternion.multiply(q0.setFromAxisAngle(a, this.lean * 0.5));
     if (this.nod) B.Head.quaternion.multiply(q0.setFromAxisAngle(a.set(1, 0, 0), this.nod));
     for (const [n, x, y, z] of this.fix) B[n].quaternion.multiply(q0.setFromEuler(new T.Euler(x, y, z)));
+    if (this.clip === 'Clasp' || this.clip === 'Stand' || this.clip === 'Walk') { B.LeftArm.quaternion.premultiply(q0.setFromAxisAngle(a.set(0, 0, 1), -this.tuck)); B.RightArm.quaternion.premultiply(q0.setFromAxisAngle(a, this.tuck)); }
     this.root.updateMatrixWorld(true);
     // head follows a target, shared between neck and head, inside human limits
     const L = this.look; L.k += (L.want - L.k) * Math.min(1, dt * 2.2);

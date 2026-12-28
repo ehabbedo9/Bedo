@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Film } from './film.js'; import { loadSky } from './sky.js'; import { loadSet, leaves } from './sets.js'; import { Human, mergeMoves } from './human.js';
+import { Film } from './film.js'; import { loadSky } from './sky.js'; import { loadSet, leaves } from './sets.js'; import { Human, mergeMoves, prepare } from './human.js';
 
 const clamp = T.MathUtils.clamp, damp = T.MathUtils.damp, v = new T.Vector3(), w = new T.Vector3(), q = new T.Quaternion(), m4 = new T.Matrix4(), RAD = Math.PI / 180;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -21,8 +21,10 @@ export class Stage {
     const W = innerWidth, H = innerHeight; this.r.setPixelRatio(this.dpr); this.r.setSize(W, H, false); this.film.size(Math.round(W * this.dpr), Math.round(H * this.dpr)); this.cam.aspect = W / H; this.lens();
   }
   lens() { // a tall phone still sees enough to the sides
-    const f = this.eye.fov, a = this.cam.aspect, hWant = 2 * Math.atan(Math.tan((f * RAD) / 2) * 1.15); this.cam.fov = a >= 1.15 ? f : Math.min(82, (2 * Math.atan(Math.tan(hWant / 2) / a)) / RAD); this.cam.updateProjectionMatrix();
+    const f = this.eye.fov, a = this.cam.aspect, hWant = 2 * Math.atan(Math.tan((f * RAD) / 2) * 1.15); this.cam.fov = a >= 1.15 ? f : Math.min(82, (2 * Math.atan(Math.tan(hWant / 2) / a)) / RAD); this.cam.fov = Math.atan(Math.tan((this.cam.fov * RAD) / 2) * (this.eye.z ?? 1)) * 2 / RAD; this.cam.updateProjectionMatrix();
   }
+  // Attention: the picture closes in on whoever speaks and the distance goes soft behind them.
+  attend(t, min = 0.5) { this.near = t ? { t, min } : null; return this; }
   // ---------- loading ----------
   async boot() {
     const t = async (p, srgb) => { const x = await this.tl.loadAsync(`${this.base}tex/${p}`); x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 4; if (srgb) x.colorSpace = T.SRGBColorSpace; return x; };
@@ -31,7 +33,7 @@ export class Stage {
   // Only the characters of the coming scene stay in memory.
   async cast(names) {
     for (const [k, g] of this.gltf) if (!names.includes(k)) { g.scene.traverse((n) => { if (n.isMesh) { n.geometry.dispose(); for (const x of Object.values(n.material)) if (x?.isTexture) { x.dispose(); x.source?.data?.close?.(); } n.material.dispose(); } }); this.gltf.delete(k); }
-    await Promise.all([...new Set(names)].filter((n) => !this.gltf.has(n)).map(async (n) => this.gltf.set(n, await this.L.loadAsync(`${this.base}people/${n}.glb`))));
+    await Promise.all([...new Set(names)].filter((n) => !this.gltf.has(n)).map(async (n) => { const g = await this.L.loadAsync(`${this.base}people/${n}.glb`); prepare(g.scene, n); this.gltf.set(n, g); }));
   }
   person(n, o = {}) { const h = new Human(this.gltf.get(n), this.moves, this.tex, o); h.at(o.x ?? 0, o.y ?? 0, o.z ?? 0, o.yaw ?? 0); (o.on ?? this.scene).add(h.root); this.people.push(h); return h; }
   async sky(name, { yaw = 0, gain = 1, tint = [1, 1, 1], sat = 1, env = 1, sun = 0.55, shadow = 0.62, moon } = {}) {
@@ -50,10 +52,10 @@ export class Stage {
   keep(o, parent = this.scene) { parent.add(o.root ?? o); this.things.push({ dispose: () => { (o.root ?? o).removeFromParent(); o.dispose ? o.dispose() : o.traverse?.((n) => { n.geometry?.dispose(); n.material?.dispose?.(); }); } }); if (o.tick) this.ticks.add(o.tick); return o; }
   clear() {
     for (const h of this.people) h.dispose(); for (const t of this.things) t.dispose(); this.skyNow?.dispose(); this.skyNow = null; this.people = []; this.things = []; this.ticks.clear(); this.scene.environment = null; this.sun.intensity = 0; this.rig.position.set(0, 0, 0); this.rig.rotation.set(0, 0, 0); this.scene.fog = null;
-    const u = this.film.u; Object.assign(u.blur, { value: 0 }); u.white.value = u.tears.value = u.black.value = 0; u.sat.value = 0.94; u.exposure.value = 1; u.bloom.value = 0.35; u.contrast.value = 1.06; u.vig.value = 0.5; u.shadowT.value.set(0.95, 0.99, 1.06); u.lightT.value.set(1.05, 1, 0.94); this.focusOn = null; this.eye.shake = 0; this.eye.sway = 1;
+    const u = this.film.u; Object.assign(u.blur, { value: 0 }); u.white.value = u.tears.value = u.black.value = 0; u.sat.value = 0.94; u.exposure.value = 1; u.bloom.value = 0.35; u.contrast.value = 1.06; u.vig.value = 0.36; u.glow.value = 1; u.shadowT.value.set(0.95, 0.99, 1.06); u.lightT.value.set(1.05, 1, 0.94); this.focusOn = null; this.eye.shake = 0; this.eye.sway = 1;
   }
   // ---------- the eyes ----------
-  view(p, yaw = 0, pitch = 0, { limY = 1.2, limP = 0.5, fov = 48 } = {}) { const e = this.eye; e.p.set(...p); Object.assign(e, { yaw, pitch, dy: 0, dp: 0, ty: 0, tp: 0, limY, limP, fov }); this.focusOn = null; this.lens(); this.place(); }
+  view(p, yaw = 0, pitch = 0, { limY = 1.2, limP = 0.5, fov = 48 } = {}) { const e = this.eye; e.p.set(...p); Object.assign(e, { yaw, pitch, dy: 0, dp: 0, ty: 0, tp: 0, limY, limP, fov }); this.focusOn = null; this.near = null; e.z = 1; this.lens(); this.place(); }
   drag(dx, dy) { const e = this.eye, k = (this.cam.fov * RAD) / innerHeight; e.ty = clamp(e.ty + dx * k * 1.15 * (this.invert ? -1 : 1), -e.limY, e.limY); e.tp = clamp(e.tp + dy * k * 1.15 * (this.invert ? -1 : 1), -e.limP, e.limP); e.idle = 0; }
   angles(t, out = {}) { this.pos(t, v); this.rig.worldToLocal(v); v.sub(this.eye.p); out.yaw = Math.atan2(-v.x, -v.z); out.pitch = Math.atan2(v.y, Math.hypot(v.x, v.z)); return out; }
   pos(t, out = new T.Vector3()) { return t.headPos ? t.headPos(out) : t.isVector3 ? out.copy(t) : Array.isArray(t) ? out.set(...t) : t.getWorldPosition(out); }
@@ -65,6 +67,7 @@ export class Stage {
   update(dt) {
     this.time += dt; const e = this.eye; e.idle += dt;
     if (this.focusOn && e.idle > 1.6) { const a = this.angles(this.focusOn.t), k = Math.min(1, dt * 1.1 * this.focusOn.k * Math.min(1, (e.idle - 1.6) / 1.2)); e.ty += (clamp(wrap(a.yaw - e.yaw), -e.limY, e.limY) - e.ty) * k; e.tp += (clamp(a.pitch - e.pitch, -e.limP, e.limP) - e.tp) * k; }
+    let z = 1, f = 3; if (this.near && e.idle > 0.8) { f = this.pos(this.near.t, v).distanceTo(this.cam.getWorldPosition(w)); const tan = Math.tan((this.cam.fov * RAD) / 2) / e.z; z = clamp(0.44 / f / tan, this.near.min, 1); } const z0 = e.z; e.z = damp(e.z, z, z < e.z ? 1.3 : 0.9, dt); if (Math.abs(e.z - z0) > 1e-5) this.lens(); if (this.skyNow) { const u = this.skyNow.u; u.soft.value = clamp((1 - e.z) * 2.4, 0, 1); if (this.near) u.foc.value += (f - u.foc.value) * Math.min(1, dt * 3); }
     e.dy = damp(e.dy, e.ty, 11, dt); e.dp = damp(e.dp, e.tp, 11, dt);
     for (const f of this.ticks) f(dt, this.time); for (const h of this.people) h.update(dt); for (const t of this.things) if (t.leaves) t.leaves.userData.time.value = this.time; this.place(); this.rig.updateMatrixWorld(true);
   }

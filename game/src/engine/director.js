@@ -7,6 +7,7 @@ export class Director {
   update(dt) {
     this.t += dt; const closing = this.want || this.shut; this.lid += ((closing ? 1 : 0) - this.lid) * Math.min(1, dt * (closing ? 22 : 9)); if (closing && this.lid > 0.985) this.lid = 1; if (!closing && this.lid < 0.004) this.lid = 0;
     if (this.lid > 0.97) { this.closedFor += dt; this.openFor = 0; } else { this.openFor += dt; if (this.lid < 0.5) this.closedFor = 0; }
+    if (this.stage.near && !this.held) { this.idleSay = (this.idleSay ?? 0) + dt; if (this.idleSay > 1.5) this.stage.attend(null); }
     const u = this.stage.film.u; u.lid.value = Math.max(this.lid, this.drowse ?? 0);
     this.beatOn += ((this.beating ? 1 : 0) - this.beatOn) * Math.min(1, dt * 4); if (this.beating) { this.beat += dt; if (this.beat > 1.15) { this.beat = 0; this.audio.tick(); this.ui.pulse(); } } this.ui.metronome(this.beatOn, this.beat / 1.15);
     for (const x of [...this.wait_]) { let ok; try { ok = x.test(dt); } catch (e) { x.no(e); ok = false; this.wait_.splice(this.wait_.indexOf(x), 1); } if (ok) { const i = this.wait_.indexOf(x); if (i >= 0) this.wait_.splice(i, 1); x.ok(); } }
@@ -20,8 +21,8 @@ export class Director {
   // who: {n:'name', h:Human, gold:true for Gospel words}. The line stays for as long as it takes to read it.
   read(text) { const n = text.replace(/[\u064B-\u0652\u0670]/g, '').length; return Math.max(1.9, 1.05 + n * 0.066) * (this.pace ?? 1); }
   async say(who, text, { sec, look = true, hush, ref } = {}) {
-    const t = sec ?? this.read(text); this.log.push([who?.n ?? '', text]); this.ui.line(who?.n ?? '', text, { gold: who?.gold, ref }); if (who?.h) { who.h.say(t * 0.82); if (look && !who.quiet) this.stage.focus(who.h); } if (!hush) this.audio.voice(who?.voice, t * 0.82, text);
-    let k = 0; this.skipLine = false; await this.until((dt) => (k += dt) >= t || (this.skipLine && k > 0.45)); this.ui.line(null); this.audio.hush(); await this.wait(0.22);
+    const t = sec ?? this.read(text); this.log.push([who?.n ?? '', text]); this.ui.line(who?.n ?? '', text, { gold: who?.gold, ref }); if (who?.h) { who.h.say(t * 0.82); if (look && !who.quiet) { this.stage.focus(who.h); this.stage.attend(who.h, who.zoom); } this.idleSay = 0; } if (!hush) this.audio.voice(who?.voice, t * 0.82, text);
+    let k = 0; this.skipLine = false; await this.until((dt) => (this.idleSay = 0, k += dt) >= t || (this.skipLine && k > 0.45)); this.ui.line(null); this.audio.hush(); await this.wait(0.22);
   }
   async think(text, o) { return this.say({ n: '', inner: true }, text, { hush: true, look: false, ...o }); }
   // ---------- eyes ----------

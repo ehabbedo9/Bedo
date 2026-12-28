@@ -11,10 +11,10 @@ export class Film {
     this.up.blending = T.AdditiveBlending; this.up.transparent = true;
     this.u = {
       t: { value: null }, bl: { value: null }, soft: { value: null }, time: { value: 0 }, aspect: { value: 1 }, bloom: { value: 0.35 }, exposure: { value: 1 }, sat: { value: 0.94 }, contrast: { value: 1.06 },
-      shadowT: { value: new T.Vector3(0.95, 0.99, 1.06) }, lightT: { value: new T.Vector3(1.05, 1, 0.94) }, vig: { value: 0.5 }, grain: { value: 0.011 },
+      shadowT: { value: new T.Vector3(0.95, 0.99, 1.06) }, lightT: { value: new T.Vector3(1.05, 1, 0.94) }, vig: { value: 0.36 }, glow: { value: 1 }, grain: { value: 0.011 },
       lid: { value: 0 }, blur: { value: 0 }, white: { value: 0 }, tears: { value: 0 }, black: { value: 0 }, bars: { value: 0 },
     };
-    this.final = pass(`varying vec2 vUv; uniform sampler2D t, bl, soft; uniform float time, aspect, bloom, exposure, sat, contrast, vig, grain, lid, blur, white, tears, black, bars; uniform vec3 shadowT, lightT;
+    this.final = pass(`varying vec2 vUv; uniform sampler2D t, bl, soft; uniform float glow, time, aspect, bloom, exposure, sat, contrast, vig, grain, lid, blur, white, tears, black, bars; uniform vec3 shadowT, lightT;
       float h( vec2 p ){ p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
       float n( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f*f*(3.-2.*f); return mix( mix( h(i), h(i+vec2(1,0)), f.x ), mix( h(i+vec2(0,1)), h(i+vec2(1,1)), f.x ), f.y ); }
       vec3 film( vec3 x ){ return clamp( ( x * ( 2.51 * x + .03 ) ) / ( x * ( 2.43 * x + .59 ) + .14 ), 0., 1. ); }
@@ -30,7 +30,7 @@ export class Film {
         col = mix( col, vec3( 1., .985, .95 ), white );
         // eyelids: two soft curved lids with a hint of blood-warm skin at the edge
         float arc = .5 * ( 1. - lid ), curve = 1. - .55 * c.x * c.x * 4. * .5; float open = ( arc * 1.25 ) * curve - .02 * lid; float dist = open - abs( c.y + .06 * lid * ( .5 - abs( c.x ) ) );
-        float lidM = lid < .002 ? 0. : 1. - smoothstep( -.01, .05 + .16 * lid, dist ); vec3 lidC = vec3( .028, .008, .005 ) * ( 1. + .6 * n( vUv * 3. + time * .05 ) ) * ( 1. - smoothstep( .9, 1., lid ) * .55 );
+        float lidM = lid < .002 ? 0. : 1. - smoothstep( -.01, .05 + .16 * lid, dist ); vec3 lidC = vec3( .026, .0085, .0055 ) * glow * ( 1. + .6 * n( vUv * 3. + time * .05 ) ) * ( 1. - smoothstep( .9, 1., lid ) * .55 );
         col = mix( col, lidC, lidM );
         float br = bars * .5; col *= 1. - step( .5 - br, abs( c.y ) ) * step( .001, bars );
         col *= 1. - black; col += ( h( vUv * 917. + fract( time ) * 7. ) - .5 ) * grain * ( .25 + 1.5 * sqrt( l ) * ( 1. - .55 * l ) );

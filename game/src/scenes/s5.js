@@ -2,9 +2,9 @@ import { V, put, to, J, T, YOU } from './lib.js'; import { motes } from '../engi
 export default {
   title: 'النور', verse: 'كَانَ بَارْتِيمَاوُسُ الْأَعْمَى ابْنُ تِيمَاوُسَ جَالِسًا عَلَى الطَّرِيقِ يَسْتَعْطِي.', ref: 'مرقس ١٠: ٤٦', cast: ['jesus', 'peter_lo', 'andrew_lo', 'woman', 'boy', 'elder_lo'],
   async load({ stage: s }) {
-    const w = { s }, sky = await s.sky('aarfontein_dirt_road', { yaw: 0.4, sun: 0.5, env: 0.95 }); w.sky = sky; w.j = put(s, 'jesus', 0.02, -0.78, 0, { clip: 'Stand', smile: 0.4 }); w.j.arm('Right', [-0.13, 1.45, 0.42]); w.j.lookAt(s.cam);
+    const w = { s }, sky = await s.sky('aarfontein_dirt_road', { yaw: 0.4, sun: 0.5, env: 0.95 }); w.sky = sky; w.j = put(s, 'jesus', 0.02, -0.98, 0, { clip: 'Stand', smile: 0.4 }); w.j.arm('Right', [-0.34, 1.3, 0.42]); w.j.lookAt(s.cam);
     const P = (n, x, z, clip, o) => put(s, n, x, z, to(x, z), { clip, ...o }); w.crowd = [P('peter_lo', -1.35, -2.4, 'Clasp'), P('andrew_lo', 1.5, -2.5, 'Stand'), P('woman', -2.3, -1.5, 'Clasp', { smile: 0.5 }), P('boy', 1.85, -1.4, 'Stand', { smile: 0.6 }), P('elder_lo', 0.75, -3.6, 'Clasp')]; w.crowd.forEach((h) => h.lookAt(s.cam));
-    s.keep(motes(60, [6, 2.4, 6], { color: 0xffedc8, size: 0.01, k: 0.7 })).position.set(0, 0.2, -2); s.light(sky.sun.dir, sky.sun.color, sky.sun.power * 0.5, 5); s.aim(V(0, 0.8, -1.4)); s.view([0, 1.56, 0.12], 0, 0.02, { limY: 1.4, limP: 0.7, fov: 44 }); s.film.u.black.value = 1; return w;
+    s.keep(motes(60, [6, 2.4, 6], { color: 0xffedc8, size: 0.01, k: 0.7 })).position.set(0, 0.2, -2); s.light(sky.sun.dir, sky.sun.color, sky.sun.power * 0.3, 5); s.aim(V(0, 0.8, -1.4)); s.view([0, 1.6, 0.12], 0, 0.05, { limY: 1.4, limP: 0.7, fov: 44 }); s.film.u.black.value = 1; return w;
   },
   async run(d, w, { audio, stage: s, ui }) {
     const u = s.film.u, voice = (n) => ({ n, look: false }), hear = { look: false }; audio.mix({ wind: 0.5 }); audio.play('dark'); d.shut = false; d.lid = 0; ui.e.eye.classList.remove('show'); await d.wait(1.4);

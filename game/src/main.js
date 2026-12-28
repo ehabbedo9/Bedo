@@ -1,164 +1,47 @@
-// Look-and-speed test scene: one character, one place, touch controls. Not the game itself.
-import * as T from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Stage } from './engine/stage.js'; import { UI, num } from './engine/ui.js'; import { Audio } from './engine/audio.js'; import { Director, CUT } from './engine/director.js'; import { SCENES, TITLE } from './scenes/index.js';
+const $ = (s) => document.querySelector(s), test = new URLSearchParams(location.search).has('test');
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('light.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('light.' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
+const stage = new Stage($('#view'), './assets/'), ui = new UI(stage), audio = new Audio(), d = new Director(stage, ui, audio), menu = $('#menu'), G = { stage, ui, audio, d };
+const set = store.get('set', { sound: true, size: 1, pace: 1, invert: false, camera: false }); let playing = null, paused = false, run = 0, blinker = null; const seen = () => store.get('seen', 0);
+function apply() { document.documentElement.style.setProperty('--k', set.size); d.pace = set.pace; stage.invert = set.invert; audio.mute(!set.sound); store.set('set', set); }
+apply();
 
-const $ = (id) => document.getElementById(id);
-const WALK_SPEED = 1.02; // metres per second, measured from the motion capture
+// ---------- input ----------
+const canvas = stage.canvas; let drag = null; const live = () => playing && !paused;
+canvas.addEventListener('pointerdown', (e) => { audio.start(); if (!live()) return; if (!drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch { /* gone already */ } } });
+canvas.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.far += Math.abs(dx) + Math.abs(dy); stage.drag(dx, dy); });
+const lift = (e) => { if (!drag || e.pointerId !== drag.id) return; if (e.type === 'pointerup' && drag.far < 9) d.skipLine = true; drag = null; }; canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+const eye = $('#eye'), shut = (c) => { if (c && !live()) return; d.eyes(c); ui.shut(c); }; eye.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.start(); try { eye.setPointerCapture(e.pointerId); } catch { /* gone already */ } shut(true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) eye.addEventListener(t, () => shut(false));
+addEventListener('keydown', (e) => { if (e.code === 'Space' && !menu.contains(document.activeElement)) { e.preventDefault(); if (!e.repeat) { audio.start(); shut(true); } } if (e.code === 'Enter' && live() && document.activeElement === document.body) d.skipLine = true; if (e.code === 'Escape' && playing) paused ? resume() : pause(); if (live() && e.code.startsWith('Arrow')) stage.drag({ ArrowLeft: 40, ArrowRight: -40 }[e.code] ?? 0, { ArrowUp: 40, ArrowDown: -40 }[e.code] ?? 0); });
+addEventListener('keyup', (e) => { if (e.code === 'Space') shut(false); }); addEventListener('blur', () => shut(false)); addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden && live()) pause(); }); document.addEventListener('backbutton', () => { if (playing && !paused) pause(); }); $('#pause').addEventListener('click', () => pause());
 
-const GradeShader = {
-  uniforms: { tDiffuse: { value: null } },
-  vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;varying vec2 v;
-    void main(){vec3 c=texture2D(tDiffuse,v).rgb;float l=dot(c,vec3(.2126,.7152,.0722));
-    c=mix(vec3(l),c,.92);c*=mix(vec3(.93,.98,1.08),vec3(1.06,1.,.92),smoothstep(0.,.6,l));
-    vec2 d=v-.5;c*=1.-.55*dot(d,d);gl_FragColor=vec4(c,1.);}`,
-};
+// ---------- menus ----------
+const btn = (t, f, c = '', extra = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.append(t); if (extra) { const s = document.createElement(extra.em ? 'em' : 'small'); s.textContent = extra.em ?? extra; b.append(s); } b.addEventListener('click', () => { audio.start(); f(b); }); return b; };
+const el = (t, x, c = '') => { const e = document.createElement(t); e.className = c; if (x) e.textContent = x; return e; };
+function page(full, ...k) { menu.className = full ? 'full' : ''; menu.replaceChildren(...k); menu.hidden = false; menu.scrollTop = 0; }
+function home() { const n = seen(); page(false, el('h1', 'شهود النور'), el('p', 'حياة المسيح كما رآها من كانوا هناك. أنت لا تلعب دوره، بل تقف بينهم وترى.', 'lead'), n > 0 && n < SCENES.length ? btn('أكمِل', () => play(n), 'go', SCENES[n].title) : btn('ابدأ', () => play(0), 'go'), ...(n > 0 && n < SCENES.length ? [btn('من البداية', () => play(0))] : []), btn('المشاهد', () => scenes(home)), btn('الإعدادات', () => settings(home)), btn('عن اللعبة', about)); }
+function scenes(back) { const g = el('div', '', 'scenes'); SCENES.forEach((s, i) => { const b = btn('', () => play(i)); b.append(Object.assign(el('b', num(i + 1))), s.title, Object.assign(el('small', s.ref))); g.append(b); }); page(true, el('h2', 'المشاهد'), g, btn('رجوع', back)); }
+function settings(back) { const r = el('div', '', 'rows'), row = (t, val, f) => { const b = btn(t, () => { f(); apply(); settings(back); }, '', { em: val }); r.append(b); }; const next = (a, v) => a[(a.indexOf(v) + 1) % a.length];
+  row('الصوت', set.sound ? 'يعمل' : 'صامت', () => (set.sound = !set.sound)); row('حجم الكلام', { 0.85: 'صغير', 1: 'متوسط', 1.25: 'كبير' }[set.size], () => (set.size = next([0.85, 1, 1.25], set.size))); row('بقاء الكلام على الشاشة', { 0.75: 'قصير', 1: 'متوسط', 1.5: 'طويل' }[set.pace], () => (set.pace = next([0.75, 1, 1.5], set.pace))); row('اتجاه السحب', set.invert ? 'معكوس' : 'عادي', () => (set.invert = !set.invert));
+  r.append(btn('الرمش الحقيقي بالكاميرا', async (b) => { if (blinker) { blinker.stop(); blinker = null; set.camera = false; } else { b.lastChild.textContent = 'لحظة…'; try { blinker = await (await import('./engine/blink.js')).start(shut); set.camera = true; } catch (e) { console.warn(e); b.lastChild.textContent = 'الكاميرا غير متاحة'; return; } } apply(); settings(back); }, '', { em: blinker ? 'يعمل' : 'مغلق' }));
+  page(true, el('h2', 'الإعدادات'), r, el('p', 'مع الكاميرا ترمش بعينك فترمش في اللعبة. الصورة تُقرأ على جهازك فقط ولا تُحفظ ولا تُرسل.', 'note'), btn('رجوع', back)); }
+function about() { page(true, el('h2', 'عن اللعبة'), el('p', 'كلام المسيح في اللعبة منقول بنصه من الأناجيل بترجمة فان دايك، ومكتوب بلون ذهبي ومعه مرجعه. أما خواطر الشهود وكلام الناس من حوله فتأليف درامي.', 'note'), el('p', 'الوجوه والملابس أصلية، ولا تمثل ممثلًا ولا مسلسلًا. مشهد الصليب خالٍ من الدم والعنف.', 'note'), el('p', 'الخامات: MakeHuman وPoly Haven (رخصة CC0). الحركة: مكتبة CMU للحركة، بتمويل NSF EIA-0196217. الخطوط: Amiri وAref Ruqaa (رخصة OFL). المحرك: three.js وMediaPipe.', 'note'), btn('رجوع', home)); }
+function pause() { if (!live()) return; paused = true; shut(false); drag = null; audio.pause(true); page(true, el('h2', SCENES[playing.i].title), btn('أكمِل', resume, 'go'), btn('أعد المشهد', () => play(playing.i)), btn('المشاهد', () => scenes(pauseMenu)), btn('الإعدادات', () => settings(pauseMenu)), btn('القائمة الرئيسية', () => title())); }
+const pauseMenu = () => { paused = false; pause(); }; function resume() { paused = false; menu.hidden = true; audio.pause(false); }
 
-async function start() {
-  const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.8;
-  document.body.prepend(renderer.domElement);
-
-  const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(38, 1, 0.1, 150);
-  const [env, gltf, groundMap, groundNormal, linen, linenNormal] = await Promise.all([
-    new HDRLoader().loadAsync('assets/env.hdr'),
-    new GLTFLoader().loadAsync('assets/man.glb'),
-    ...['ground_diff', 'ground_nor', 'linen_gray', 'linen_nor'].map((n) => new T.TextureLoader().loadAsync(`assets/${n}.jpg`)),
-  ]);
-  for (const [t, n] of [[groundMap, 40], [groundNormal, 40], [linen, 9], [linenNormal, 9]]) {
-    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(n, n); t.anisotropy = 4;
-  }
-  groundMap.colorSpace = linen.colorSpace = T.SRGBColorSpace;
-  env.mapping = T.EquirectangularReflectionMapping;
-  scene.background = scene.environment = env;
-  scene.environmentIntensity = 0.65;
-  scene.fog = new T.Fog(0xc9b79b, 12, 60);
-
-  const ground = new T.Mesh(new T.PlaneGeometry(120, 120).rotateX(-Math.PI / 2),
-    new T.MeshStandardMaterial({ map: groundMap, normalMap: groundNormal, roughness: 1 }));
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  const sun = new T.DirectionalLight(0xffd2a0, 4);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 12 });
-  sun.shadow.normalBias = 0.02;
-  scene.add(sun, sun.target);
-
-  const man = gltf.scene;
-  scene.add(man);
-  const cloth = { Robe: 0xcdb892, Mantle: 0x8a4a33, Belt: 0x4a2f1c };
-  man.traverse((o) => {
-    if (!o.isMesh) return;
-    o.castShadow = o.receiveShadow = true;
-    o.frustumCulled = false;
-    const m = o.material;
-    if (cloth[m.name]) {
-      m.side = T.DoubleSide; m.map = linen; m.normalMap = linenNormal; m.normalScale.set(0.6, 0.6);
-      m.color.set(cloth[m.name]);
-    } else if (/Hair|Beard|Moustache|Brows|Lashes/.test(m.name)) {
-      m.transparent = false; m.alphaTest = 0.4; m.side = T.DoubleSide; m.roughness = 0.85; m.envMapIntensity = 0.4;
-    }
-  });
-
-  const mixer = new T.AnimationMixer(man);
-  const clip = (n) => mixer.clipAction(gltf.animations.find((a) => a.name === n));
-  const walk = clip('Walk'), kneel = clip('Kneel');
-  kneel.setLoop(T.LoopOnce); kneel.clampWhenFinished = true;
-  walk.play(); walk.paused = true;
-  let kneeling = false;
-  $('kneel').addEventListener('pointerdown', () => {
-    if (kneeling) return;
-    kneeling = true; kneel.reset().play(); kneel.crossFadeFrom(walk, 0.4);
-  });
-  mixer.addEventListener('finished', () => { kneeling = false; walk.reset().play(); walk.crossFadeFrom(kneel, 0.5); });
-
-  // Touch: left stick moves, dragging anywhere else orbits.
-  const stick = { id: null, x: 0, y: 0 }, orbit = { id: null, x: 0, y: 0, yaw: 0.6, pitch: 0.12 };
-  const moveStick = (e) => {
-    const r = $('stick').getBoundingClientRect();
-    let x = (e.clientX - r.left - r.width / 2) / 45, y = (e.clientY - r.top - r.height / 2) / 45;
-    const l = Math.max(1, Math.hypot(x, y)); stick.x = x / l; stick.y = y / l;
-    $('nub').style.transform = `translate(${stick.x * 35}px,${stick.y * 35}px)`;
-  };
-  addEventListener('pointerdown', (e) => {
-    if (e.target.closest('#stick')) { stick.id = e.pointerId; moveStick(e); }
-    else if (e.target.id !== 'kneel') Object.assign(orbit, { id: e.pointerId, x: e.clientX, y: e.clientY });
-  });
-  addEventListener('pointermove', (e) => {
-    if (e.pointerId === stick.id) moveStick(e);
-    else if (e.pointerId === orbit.id) {
-      orbit.yaw -= (e.clientX - orbit.x) * 0.006;
-      orbit.pitch = T.MathUtils.clamp(orbit.pitch + (e.clientY - orbit.y) * 0.004, 0.02, 0.9);
-      orbit.x = e.clientX; orbit.y = e.clientY;
-    }
-  });
-  const release = (e) => {
-    if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; $('nub').style.transform = ''; }
-    if (e.pointerId === orbit.id) orbit.id = null;
-  };
-  addEventListener('pointerup', release); addEventListener('pointercancel', release);
-
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new T.Vector2(256, 256), 0.25, 0.6, 0.9));
-  composer.addPass(new ShaderPass(GradeShader));
-  composer.addPass(new OutputPass());
-
-  let ratio = Math.min(devicePixelRatio, 1.5);
-  const resize = () => {
-    renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight);
-    composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  };
-  addEventListener('resize', resize); resize();
-
-  const target = new T.Vector3(), dir = new T.Vector3();
-  let last = performance.now(), frames = 0, since = last;
-  renderer.setAnimationLoop((now) => {
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-    const push = kneeling ? 0 : Math.hypot(stick.x, stick.y);
-    walk.paused = push < 0.1 && !kneeling;
-    if (push >= 0.1) {
-      dir.set(stick.x, 0, stick.y).applyAxisAngle(T.Object3D.DEFAULT_UP, orbit.yaw).normalize();
-      const want = Math.atan2(dir.x, dir.z);
-      const diff = Math.atan2(Math.sin(want - man.rotation.y), Math.cos(want - man.rotation.y));
-      man.rotation.y += diff * Math.min(1, dt * 7);
-      walk.timeScale = 0.6 + push * 0.6;
-      man.position.x += Math.sin(man.rotation.y) * WALK_SPEED * walk.timeScale * dt;
-      man.position.z += Math.cos(man.rotation.y) * WALK_SPEED * walk.timeScale * dt;
-    }
-    mixer.update(dt);
-    // The ground tiles every 3 m, so it can follow the character in whole tiles without a visible jump.
-    ground.position.set(Math.round(man.position.x / 3) * 3, 0, Math.round(man.position.z / 3) * 3);
-    sun.target.position.copy(man.position); sun.position.copy(man.position).add(dir.set(-4, 3.5, 2.5));
-    target.copy(man.position); target.y = 0.95;
-    const d = 4.4, c = Math.cos(orbit.pitch);
-    camera.position.set(target.x + Math.sin(orbit.yaw) * d * c, target.y + Math.sin(orbit.pitch) * d, target.z + Math.cos(orbit.yaw) * d * c);
-    camera.lookAt(target);
-    composer.render(dt);
-    frames++;
-    if (now - since > 1000) {
-      const fps = Math.round(frames * 1000 / (now - since));
-      $('fps').textContent = `${fps} فريم/ث · دقة ${ratio.toFixed(2)}`;
-      // Trade resolution for speed on slower phones.
-      if (fps < 33 && ratio > 0.75) { ratio = Math.max(0.75, ratio - 0.15); resize(); }
-      frames = 0; since = now;
-    }
-  });
-  $('load').remove();
-  window.__test = { man, get kneeling() { return kneeling; } };
+// ---------- flow ----------
+async function enter(s, i) {
+  const id = ++run; d.cancel(); playing = null; paused = false; menu.hidden = true; audio.pause(false); ui.controls(false); ui.card(s); audio.mix({}, 1.5); audio.play('silence'); const t0 = performance.now(); await new Promise((r) => setTimeout(r, 60)); stage.clear();
+  ui.load(0.15); if (!stage.moves) await stage.boot(); ui.load(0.4); await stage.cast(s.cast ?? []); if (id !== run) throw CUT; ui.load(0.7); const w = await s.load(G); if (id !== run) throw CUT; ui.load(0.9); d.lid = 1; d.shut = true; d.pressed = false; stage.film.u.lid.value = 1; stage.update(0.016); await stage.r.compileAsync(stage.scene, stage.cam); stage.render(0.016); ui.load(1);
+  if (id !== run) throw CUT; const left = (test ? 0 : s.n ? 3400 : 600) - (performance.now() - t0); if (left > 0) await new Promise((r) => setTimeout(r, left)); if (id !== run) throw CUT; playing = { i, s, w }; ui.controls(!!s.n); await ui.uncard(); return { id, w };
 }
+async function play(i) { for (let k = i; k < SCENES.length; k++) { const s = SCENES[k]; try { const { id, w } = await enter(s, k); await s.run(d, w, G); if (id !== run) return; store.set('seen', Math.max(seen(), k + 1)); G.done = k + 1; if (test) return; } catch (e) { if (e === CUT) return; console.error(e); ui.card({ title: 'تعذّر فتح المشهد', verse: 'أعد المحاولة. إن تكرر ذلك فأغلق التطبيقات الأخرى وافتح اللعبة من جديد.' }); await new Promise((r) => setTimeout(r, 3500)); title(); return; } } title(); }
+async function title() { try { const { w } = await enter(TITLE, -1); home(); playing = null; TITLE.run(d, w, G).catch((e) => { if (e !== CUT) console.error(e); }); } catch (e) { if (e !== CUT) throw e; } }
 
-start().catch((e) => { console.error(e); $('load').textContent = `حصلت مشكلة في التحميل: ${e.message}`; });
+// ---------- clock ----------
+let last = performance.now(); function step(dt, draw = true) { d.update(dt); stage.update(dt); ui.lid = d.lid; ui.update(); if (draw) stage.render(dt); }
+function frame(now) { requestAnimationFrame(frame); const ms = now - last; last = now; if (paused || G.freeze || document.hidden) return; if (!playing && !stage.skyNow && !stage.things.length) return; stage.adapt(ms); step(Math.min(0.05, ms / 1000)); }
+requestAnimationFrame(frame);
+if (test) window.__game = { G, stage, d, ui, audio, step, play, title, pause, resume, SCENES, state: () => ({ scene: playing?.i, tris: stage.film.tris, calls: stage.film.calls, textures: stage.r.info.memory.textures, geometries: stage.r.info.memory.geometries, dpr: stage.dpr, lid: d.lid, log: d.log.length }), setPausedForScreenshot: (p) => (G.freeze = p), done: () => G.done ?? 0, play_: (i) => play(i) };
+document.fonts?.load('20px Amiri', 'نور'); document.fonts?.load('40px Ruqaa', 'نور'); if (!test) title(); else window.__ready = 1;

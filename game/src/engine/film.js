@@ -11,7 +11,7 @@ export class Film {
     this.up.blending = T.AdditiveBlending; this.up.transparent = true;
     this.u = {
       t: { value: null }, bl: { value: null }, soft: { value: null }, time: { value: 0 }, aspect: { value: 1 }, bloom: { value: 0.35 }, exposure: { value: 1 }, sat: { value: 0.94 }, contrast: { value: 1.06 },
-      shadowT: { value: new T.Vector3(0.95, 0.99, 1.06) }, lightT: { value: new T.Vector3(1.05, 1, 0.94) }, vig: { value: 0.5 }, grain: { value: 0.035 },
+      shadowT: { value: new T.Vector3(0.95, 0.99, 1.06) }, lightT: { value: new T.Vector3(1.05, 1, 0.94) }, vig: { value: 0.5 }, grain: { value: 0.011 },
       lid: { value: 0 }, blur: { value: 0 }, white: { value: 0 }, tears: { value: 0 }, black: { value: 0 }, bars: { value: 0 },
     };
     this.final = pass(`varying vec2 vUv; uniform sampler2D t, bl, soft; uniform float time, aspect, bloom, exposure, sat, contrast, vig, grain, lid, blur, white, tears, black, bars; uniform vec3 shadowT, lightT;
@@ -33,7 +33,7 @@ export class Film {
         float lidM = lid < .002 ? 0. : 1. - smoothstep( -.01, .05 + .16 * lid, dist ); vec3 lidC = vec3( .028, .008, .005 ) * ( 1. + .6 * n( vUv * 3. + time * .05 ) ) * ( 1. - smoothstep( .9, 1., lid ) * .55 );
         col = mix( col, lidC, lidM );
         float br = bars * .5; col *= 1. - step( .5 - br, abs( c.y ) ) * step( .001, bars );
-        col *= 1. - black; col += ( h( vUv * 917. + fract( time ) * 7. ) - .5 ) * grain * ( 1. - .6 * l );
+        col *= 1. - black; col += ( h( vUv * 917. + fract( time ) * 7. ) - .5 ) * grain * ( .25 + 1.5 * sqrt( l ) * ( 1. - .55 * l ) );
         gl_FragColor = vec4( pow( max( col, 0. ), vec3( 1. / 2.2 ) ), 1. );
       }`, this.u);
   }

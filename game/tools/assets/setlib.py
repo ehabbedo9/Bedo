@@ -4,7 +4,10 @@ from mathutils import Vector as V,Matrix,noise,Euler
 A=os.environ['ASSET_DIR']; bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
 def B(x,y,z): return V((x,-z,y))          # game space (y up) -> Blender
 OBJ=[]; MATS={}
+MONO={'rough_linen':.95,'thatch_roof_angled':5.5,'plastered_wall_04':1.9,'rock_wall_08':3.2,'bark_brown_02':1.5}   # used for their relief only; the tint gives the colour
 def tex(n,scale=1.,tint=(1,1,1),rough=None,bump=1.,box=True,name=None,sat=1.,val=1.):
+    if n=='wool_boucle': return wool(tint)
+    if n in MONO: sat=0; val*=MONO[n]
     k=name or f'{n}_{scale}_{tint}_{val}'
     if k in MATS: return MATS[k]
     m=bpy.data.materials.new(k); m.use_nodes=True; t=m.node_tree; p=t.nodes['Principled BSDF']; N=t.nodes.new; co=N('ShaderNodeTexCoord'); mp=N('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/scale,)*3; t.links.new(co.outputs['Object' if box else 'UV'],mp.inputs[0])
@@ -22,6 +25,13 @@ def tex(n,scale=1.,tint=(1,1,1),rough=None,bump=1.,box=True,name=None,sat=1.,val
         p.inputs['Roughness'].default_value=rough
     # bump from luminance: works with box projection, unlike tangent normal maps
     b=N('ShaderNodeBump'); b.inputs['Strength'].default_value=.55*bump; b.inputs['Distance'].default_value=.03; t.links.new(d.outputs[0],b.inputs['Height']); t.links.new(b.outputs[0],p.inputs['Normal']); MATS[k]=m; return m
+def wool(c):
+    k=f'wool{c}'
+    if k in MATS: return MATS[k]
+    m=bpy.data.materials.new(k); m.use_nodes=True; t=m.node_tree; p=t.nodes['Principled BSDF']; N=t.nodes.new; co=N('ShaderNodeTexCoord'); a=N('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=55; a.inputs['Detail'].default_value=5; b=N('ShaderNodeTexNoise'); b.inputs['Scale'].default_value=5
+    for x in(a,b): t.links.new(co.outputs['Object'],x.inputs['Vector'])
+    ad=N('ShaderNodeMath'); ad.operation='MULTIPLY'; t.links.new(a.outputs[0],ad.inputs[0]); t.links.new(b.outputs[0],ad.inputs[1]); r=N('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.12; r.color_ramp.elements[1].position=.40; r.color_ramp.elements[0].color=(*(v*.42 for v in c),1); r.color_ramp.elements[1].color=(*(min(1,v*1.18) for v in c),1); t.links.new(ad.outputs[0],r.inputs[0]); t.links.new(r.outputs[0],p.inputs['Base Color']); p.inputs['Roughness'].default_value=1
+    u=N('ShaderNodeBump'); u.inputs['Strength'].default_value=.7; u.inputs['Distance'].default_value=.012; t.links.new(a.outputs[0],u.inputs['Height']); t.links.new(u.outputs[0],p.inputs['Normal']); MATS[k]=m; return m
 def plain(k,c,rough=.8,emit=0,sub=0):
     if k in MATS: return MATS[k]
     m=bpy.data.materials.new(k); m.use_nodes=True; p=m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value=(*c,1); p.inputs['Roughness'].default_value=rough
@@ -63,7 +73,15 @@ def grid(name,f,nu,nv,m,weight=1.,flip=False,keep=None):
         for i in range(nu):
             if keep and not keep((i+.5)/nu,(j+.5)/nv): continue
             k=(G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i]); q.faces.new(k[::-1] if flip else k)
-    bmesh.ops.delete(q,geom=[v for v in q.verts if not v.link_faces],context='VERTS'); return add(name,q,m,True,weight)
+    bmesh.ops.delete(q,geom=[v for v in q.verts if not v.link_faces],context='VERTS'); q.normal_update()
+    c=sum((v.co for v in q.verts),V())/len(q.verts); k=0.   # orient: floors up, rooms inward, solids outward
+    for f in q.faces: p=f.calc_center_median(); k+=f.calc_area()*(f.normal.z if name in UP else f.normal.dot(B(*TOW[name])-p) if name in TOW else f.normal.dot(p-c) if name in SOLID else 1)
+    if k<0: bmesh.ops.reverse_faces(q,faces=q.faces[:])
+    return add(name,q,m,True,weight)
+UP={'floor','strawbed','mstraw','cloth','mat','blanket','apron','rock','runner','rug','shroud','cfl','bilge'}; SOLID={'sail','bundle','hood','manger','head','trunk'}
+TOW={'cave':(0,1,-.5),'cl':(0,1,-1.7),'cr':(0,1,-1.7),'cb':(0,1,-1.7),'in':(0,1.2,0),'ceil':(0,0,0),'back':(0,1.5,0),'front':(0,1.5,0),'left':(0,1.5,0),'right':(0,1.5,0)}
+JUG=[(0,0),(.07,0),(.12,.08),(.135,.17),(.11,.26),(.055,.32),(.05,.36),(.066,.39),(.058,.39),(.042,.36),(0,.34)]
+def jar(x,y,z,s=1.,w=1.2,wide=1.): return lathe('jar',(x,y,z),[(r*s*wide,h*s) for r,h in JUG],tex('clay_plaster',.6,(1.25,.72,.48),bump=2.),22,w)
 def prop(n,c,s=1.,rot=0.,tris=2500,weight=1.,tilt=(0,0)):
     before=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{A}/props/{n}/{n}.gltf'); new=[o for o in bpy.data.objects if o not in before]; ms=[o for o in new if o.type=='MESH']; others=[o.name for o in new if o.type!='MESH']
     bpy.ops.object.select_all(action='DESELECT')
@@ -106,22 +124,26 @@ def join():
     for o in OBJ: o.select_set(True)
     bpy.context.view_layer.objects.active=OBJ[0]; bpy.ops.object.join(); o=bpy.context.object; o.data.uv_layers.active=o.data.uv_layers['bake']; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=True,scale=True,margin_method='FRACTION',margin=.0012,shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT'); return o
-def bake(name,size=2048,spp=48,exposure=1.,kind='COMBINED',q=84):
+def occluder(z0=0.,r=30.):   # ground that darkens contact areas in the bake but is not exported
+    q=bmesh.new(); bmesh.ops.create_circle(q,cap_ends=True,radius=r,segments=24); me=bpy.data.meshes.new('occ'); q.to_mesh(me); q.free(); o=bpy.data.objects.new('occ',me); o.location=(0,0,z0); sc.collection.objects.link(o)
+def out(a,size,path,q):
+    z=bpy.data.images.new('o',size,size,alpha=False); z.colorspace_settings.name='sRGB'; z.pixels.foreach_set(np.dstack([a,np.ones((size,size),np.float32)]).astype(np.float32).ravel()); z.filepath_raw=path; z.file_format='WEBP'; z.save(quality=q)
+def bake(name,size=2048,spp=48,exposure=1.,kind='COMBINED',q=84,keep=()):
+    """COMBINED = finished lighting in the texture (interiors). COLOR = albedo x contact shade plus a normal map, lit live."""
     o=join(); print(name,'tris',sum(len(p.vertices)-2 for p in o.data.polygons)); im=bpy.data.images.new('bk',size,size,float_buffer=True); im.colorspace_settings.name='Linear Rec.709'
     for m in o.data.materials: n=m.node_tree.nodes.new('ShaderNodeTexImage'); n.image=im; m.node_tree.nodes.active=n; n.select=True
-    sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=spp; c.use_denoising=True; c.max_bounces=5; c.sample_clamp_indirect=6; c.use_adaptive_sampling=True; sc.render.bake.margin=6; sc.render.threads_mode='AUTO'
-    def run(t):
-        k=dict(type=t); 
-        if t=='DIFFUSE': k['pass_filter']={'COLOR'}
-        bpy.ops.object.bake(**k); a=np.empty(size*size*4,np.float32); im.pixels.foreach_get(a); return a.reshape(size,size,4)[:,:,:3].copy()
-    if kind=='COMBINED': a=run('COMBINED')*exposure; a=srgb(nark(a))
-    else: d=run('DIFFUSE'); ao=run('AO'); a=srgb(np.clip(d*(.25+.75*ao),0,1))
-    z=bpy.data.images.new('o',size,size,alpha=False); z.colorspace_settings.name='sRGB'; z.pixels.foreach_set(np.dstack([a,np.ones((size,size),np.float32)]).astype(np.float32).ravel()); z.filepath_raw=f'{A}/out/sets/{name}.webp'; z.file_format='WEBP'; z.save(quality=q)
+    sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=spp; c.use_denoising=True; c.max_bounces=5; c.sample_clamp_indirect=6; c.use_adaptive_sampling=True; sc.render.bake.margin=6
+    def run(t,**k):
+        bpy.ops.object.bake(type=t,**k); a=np.empty(size*size*4,np.float32); im.pixels.foreach_get(a); return a.reshape(size,size,4)[:,:,:3].copy()
+    P=f'{A}/out/sets/{name}'
+    if kind=='COMBINED': out(srgb(nark(run('COMBINED')*exposure)),size,P+'.webp',q)
+    else:
+        d=run('DIFFUSE',pass_filter={'COLOR'}); ao=run('AO'); out(srgb(np.clip(d*(.22+.78*ao)*exposure,0,1)),size,P+'.webp',q); c.samples=1; n=run('NORMAL'); n=n.reshape(size//2,2,size//2,2,3).mean((1,3)); out(n,size//2,P+'_n.webp',80)
     for u in [u.name for u in o.data.uv_layers if u.name!='bake']: o.data.uv_layers.remove(o.data.uv_layers[u])
     for ca in list(o.data.color_attributes): o.data.color_attributes.remove(ca)
-    e=bpy.data.materials.new('Baked'); o.data.materials.clear(); o.data.materials.append(e)
-    for p in o.data.polygons: p.material_index=0
+    o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new('Baked')); o.data.polygons.foreach_set('material_index',np.zeros(len(o.data.polygons),np.int32))
     for x in list(bpy.data.objects):
-        if x is not o: bpy.data.objects.remove(x)
-    o.name=name; bpy.ops.export_scene.gltf(filepath=f'{A}/out/sets/{name}.glb',export_format='GLB',export_yup=True,export_animations=False,export_normals=kind!='COMBINED'); print(name,'glb',os.path.getsize(f'{A}/out/sets/{name}.glb'),'webp',os.path.getsize(f'{A}/out/sets/{name}.webp'))
+        if x is not o and x not in keep: bpy.data.objects.remove(x)
+    o.name=name; bpy.ops.export_scene.gltf(filepath=P+'.glb',export_format='GLB',export_yup=True,export_animations=False,export_normals=kind!='COMBINED',export_vertex_color='ACTIVE' if keep else 'NONE',export_image_format='NONE'); print(name,'KB',[os.path.getsize(P+e)//1024 for e in('.glb','.webp','_n.webp') if os.path.exists(P+e)])
+SPP=int(sys.argv[1]) if len(sys.argv)>1 else 40
 def fbm(p,o=4,f=1.): return noise.fractal(V(p)*f,1.,2.,o)

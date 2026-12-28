@@ -1,5 +1,5 @@
 from setlib import *
-rng=np.random.default_rng(4); pl=tex('clay_plaster',2.2,(1,.93,.82)); fl=tex('monastery_stone_floor',2.6,(.95,.88,.78)); wd=tex('dark_wooden_planks',1.4,(.9,.8,.7)); wt=tex('worn_planks',1.2); st=tex('large_sandstone_blocks',2.6,(1,.93,.84)); ln=tex('rough_linen',.35,(.95,.90,.80)); wl=tex('wool_boucle',.4,(.55,.16,.12)); wl2=tex('wool_boucle',.4,(.18,.24,.34)); wl3=tex('wool_boucle',.4,(.60,.44,.24)); clay=tex('clay_plaster',.6,(.62,.32,.19)); bread=tex('clay_plaster',.35,(.86,.58,.32)); X,Zb,Zf,Hh=3.7,-3.6,3.0,3.05
+rng=np.random.default_rng(4); pl=tex('plastered_wall_04',2.4,(.80,.66,.47),bump=1.6); fl=tex('monastery_stone_floor',2.6,(1.25,1.12,.95)); wd=tex('dark_wooden_planks',1.4,(.9,.8,.7)); wt=tex('brown_planks_03',1.3,(.8,.66,.52)); st=tex('rock_boulder_dry',2.2,(.92,.82,.66)); ln=tex('rough_linen',.35,(.95,.90,.80)); wl=tex('wool_boucle',.4,(.20,.045,.03)); wl2=tex('wool_boucle',.4,(.04,.065,.12)); wl3=tex('wool_boucle',.4,(.28,.16,.06)); clay=tex('clay_plaster',.6,(1.25,.72,.48)); bread=tex('clay_plaster',.35,(1.9,1.45,.95)); X,Zb,Zf,Hh=3.7,-3.6,3.0,3.05
 grid('floor',lambda u,v:(-X+2*X*u,.008*fbm((u*9,v*9,0)),Zf+(Zb-Zf)*v),40,40,fl,1.3)
 # back wall with two arched windows
 def win(x,y): 
@@ -43,8 +43,8 @@ for x,z in[(-.8,.2),(.6,.26),(1.0,.25),(-1.15,.25),(-.2,.3),(.45,-.3)]: lathe('c
 jug=[(0,0),(.07,0),(.12,.08),(.135,.17),(.11,.26),(.055,.32),(.05,.36),(.066,.39),(.058,.39),(.042,.36),(0,.34)]
 lathe('jug',(-1.42,TH+.008,TZ-.22),[(r*.75,h*.75) for r,h in jug],clay,20,2.); lathe('jug',(1.5,TH+.008,TZ-.2),[(r*.7,h*.7) for r,h in jug],clay,20,2.)
 L=[(-.5,TZ-.02),(.62,TZ+.02),(-1.35,TZ+.02),(1.3,TZ-.02)]   # oil lamps on the table
-for x,z in L: lathe('lamp',(x,TH+.008,z),[(0,0),(.04,0),(.06,.02),(.05,.035),(.018,.04),(.015,.034),(0,.034)],clay,16,2.4,1.25); lamp((x,TH+.10,z),7.5,r=.015)
-for x,z,p in((-X+.35,-2.2,16),(X-.35,-2.2,16),(-X+.35,1.4,10),(X-.35,1.4,10)): 
+for x,z in L: lathe('lamp',(x,TH+.008,z),[(0,0),(.04,0),(.06,.02),(.05,.035),(.018,.04),(.015,.034),(0,.034)],clay,16,2.4,1.25); lamp((x,TH+.20,z),3.2,r=.03)
+for x,z,p in((-X+.35,-2.2,13),(X-.35,-2.2,13),(-X+.35,1.4,6),(X-.35,1.4,6)): 
     box('shelf',(x,1.62,z),(.34,.04,.3),wd,.006); lathe('lamp',(x,1.64,z),[(0,0),(.05,0),(.075,.025),(.06,.045),(.02,.05),(0,.04)],clay,14,1.4,1.25); lamp((x*.985,1.80,z),p,r=.02)
 # mats and cushions round the table
 def cushion(x,z,m,rot=0,s=(.62,.13,.56)):
@@ -57,8 +57,8 @@ SE=[(-1.45,-2.25),(-.72,-2.3),(0,-2.34),(.72,-2.3),(1.45,-2.25),(-2.35,-1.75),(-
 for i,(x,z) in enumerate(SE): cushion(x,z,C[i%3],.1*math.sin(i*3))
 grid('rug',lambda u,v:(-1.6+3.2*u,.014+.004*fbm((u*7,v*7,1)),.35+1.7*v),16,10,wl3,1.)
 # side corner: basin, towel and water jars for the washing of feet
-prop('brass_pot_01',(-2.75,0.01,.75),1.1,.4,1800,1.6); prop('antique_ceramic_vase_01',(-3.1,0,-2.95),1.25,.4,1800); prop('wicker_basket_01',(3.05,0,-2.9),1.0,.8,1800); prop('jug_01',(-3.05,.0,.35),1.3,1.,1500,1.5)
+prop('brass_pot_01',(-2.75,0.01,.75),1.1,.4,1800,1.6); jar(-3.1,0,-2.95,1.5); prop('wicker_basket_01',(3.05,0,-2.9),1.0,.8,1800); jar(-3.05,0,.35,.75,1.5)
 for x,z,s in((3.1,.4,1.6),(3.2,-.15,1.3),(2.85,.0,1.1)): lathe('jar',(x,0,z),[(r*s,h*s) for r,h in jug],clay,22,1.2)
 box('towel',(-2.62,.30,1.35),(.34,.05,.28),ln,.02,.01,cut=2); prop('wooden_stool_02',(-2.62,0,1.35),.62,.3,900)
 for cx in(-1.55,1.55): area((cx,1.8,Zb-.7),(cx*.4,.2,.4),.9,26,(.36,.52,1.))
-world(None,.05,(.25,.35,.7)); bake('upper',2048,int(sys.argv[1]) if len(sys.argv)>1 else 40,2.6)
+world(None,.09,(.4,.42,.6)); area((0,2.7,-.9),(0,0,-.9),3.2,16,(1.,.62,.32)); bake('upper',2048,SPP,2.5)

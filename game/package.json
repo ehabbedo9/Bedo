@@ -14,6 +14,9 @@
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^9.2.1",
+    "@fontsource/amiri": "^6.0.0",
+    "@fontsource/aref-ruqaa": "^6.0.0",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

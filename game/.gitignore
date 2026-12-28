@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Generated in CI by "cap add android"
+android/

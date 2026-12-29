@@ -19,17 +19,17 @@ export default {
   },
   async run(d, w, { audio, stage: s }) {
     const elder = { n: 'الراعي الشيخ', h: w.elder }, shep = { n: 'راعٍ', h: w.shep };
-    audio.mix({ night: 1, fire: 1, wind: 0.35, sheep: 0.6 }); audio.play('night'); await d.wait(0.8); await d.open(); await d.wait(1.2);
+    audio.mix({ night: 1, fire: 1, wind: 0.35, sheep: 0.6 }); audio.play('night'); audio.soon('wonder'); await d.wait(0.8); await d.open(); await d.wait(1.2);
     await d.think('كنتُ أصغر الرعاة. قالوا لي: احرس النار، ولا تنَم.'); await d.say(elder, 'البرد شديد الليلة. قرّب يديك من النار يا بُنيّ.'); await d.say(shep, 'هل عددتَ الغنم؟');
     await d.seek([{ at: V(2.5, 0.8, -3.4), label: 'خروف', see: () => d.think('واحد…') }, { at: V(-2.9, 0.5, -3.7), label: 'خروف', see: () => d.think('اثنان…') }], { hint: 'اسحب بإصبعك لتنظر حولك، والمس النقاط المضيئة' });
     s.focus(V(0, 0.5, -1.9), 0.8); await d.think('العدّ يجلب النوم. ثقلت عيناي.');
     await d.blink(async () => { w.low = 0.45; w.elder.face.blink = 1; w.elder.nod = 0.25; w.shep.face.blink = 1; w.shep.nod = 0.25; }, { hint: 'اضغط العين لترمش. كل رمشة تمضي بالزمن' });
     await d.wait(0.8); await d.think('خمدت النار. نام الجميع إلا أنا.'); s.focus(V(0.3, 3.2, -13), 0.9);
-    await d.blink(async () => { w.elder.face.blink = w.shep.face.blink = 0; w.elder.nod = w.shep.nod = 0; }, { hint: 'ارمِش' }); audio.play('wonder'); audio.mix({ wind: 0.5 }, 2);
+    await d.blink(async () => { w.elder.face.blink = w.shep.face.blink = 0; w.elder.nod = w.shep.nod = 0; }, { hint: 'ارمِش' }); audio.play('wonder', 3, { to: 28 }); audio.mix({ wind: 0.5 }, 2);
     const g0 = w.sky.u.gain.value, L = s.sun.intensity; w.elder.lookAt(w.core); w.shep.lookAt(w.core); s.light(V(0.1, 0.55, -1), new T.Color(0xffe6bd), 0.01);
     await d.tween(3.2, (k) => { w.glory.u.k.value = 0.85 * k; w.core.u.k.value = 2.4 * k; w.sky.u.gain.value = g0 * (1 + 2.6 * k); w.sky.u.tint.value.set(0.74 + 0.52 * k, 0.87 + 0.06 * k, 1.13 - 0.55 * k); w.sky.u.sat.value = 0.42 + 0.2 * k; w.fog.u.c.value.setRGB(0.11 + 0.75 * k, 0.19 + 0.47 * k, 0.43 - 0.03 * k); s.sun.intensity = 3.4 * k; s.soften(1.2 * k, 0xffe0b8); s.film.u.bloom.value = 0.42 + 0.28 * k; });
     await d.say(HEAVEN, 'لَا تَخَافُوا! فَهَا أَنَا أُبَشِّرُكُمْ بِفَرَحٍ عَظِيمٍ يَكُونُ لِجَمِيعِ الشَّعْبِ:', { ref: 'لوقا ٢: ١٠' }); await d.say(HEAVEN, 'أَنَّهُ وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ.', { ref: 'لوقا ٢: ١١' }); await d.say(HEAVEN, 'وَهَذِهِ لَكُمُ الْعَلَامَةُ: تَجِدُونَ طِفْلًا مُقَمَّطًا مُضْجَعًا فِي مِذْوَدٍ', { ref: 'لوقا ٢: ١٢' });
-    d.tween(4, (k) => w.hosts.forEach((o, i) => (o.u.k.value = 0.9 * Math.min(1, Math.max(0, k * 2.4 - i * 0.05))))).catch(() => {}); await d.say(HEAVEN, 'الْمَجْدُ لِلهِ فِي الْأَعَالِي، وَعَلَى الْأَرْضِ السَّلَامُ، وَبِالنَّاسِ الْمَسَرَّةُ', { ref: 'لوقا ٢: ١٤', sec: 6.5 });
+    d.tween(4, (k) => w.hosts.forEach((o, i) => (o.u.k.value = 0.9 * Math.min(1, Math.max(0, k * 2.4 - i * 0.05))))).catch(() => {}); audio.swell(3.6); await d.wait(4.6); await d.say(HEAVEN, 'الْمَجْدُ لِلهِ فِي الْأَعَالِي، وَعَلَى الْأَرْضِ السَّلَامُ، وَبِالنَّاسِ الْمَسَرَّةُ', { ref: 'لوقا ٢: ١٤', sec: 6.5 });
     await d.tween(3, (k) => { const q = 1 - k; w.glory.u.k.value = 0.85 * q; w.core.u.k.value = 2.4 * q; w.hosts.forEach((o) => (o.u.k.value = 0.9 * q)); w.sky.u.gain.value = g0 * (1 + 2.6 * q); w.sky.u.tint.value.set(0.74 + 0.52 * q, 0.87 + 0.06 * q, 1.13 - 0.55 * q); w.sky.u.sat.value = 0.42 + 0.2 * q; w.fog.u.c.value.setRGB(0.11 + 0.75 * q, 0.19 + 0.47 * q, 0.43 - 0.03 * q); s.sun.intensity = 3.4 * q + 0.02; s.soften(1.2 * q, 0xffe0b8); s.film.u.bloom.value = 0.42 + 0.28 * q; }); s.light(V(-0.55, 0.75, 0.3), new T.Color(0x9db8ff), L); w.low = 0.8; w.elder.lookAt(null); w.shep.lookAt(w.elder);
     await d.say({ ...shep, gold: true }, 'لِنَذْهَبِ الْآنَ إِلَى بَيْتِ لَحْمٍ وَنَنْظُرْ هَذَا الْأَمْرَ الْوَاقِعَ الَّذِي أَعْلَمَنَا بِهِ الرَّبُّ', { ref: 'لوقا ٢: ١٥' });
     await d.blink(async () => { // ---- Bethlehem

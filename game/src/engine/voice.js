@@ -3,7 +3,7 @@ export class Voice {
   constructor(base) { this.base = `${base}voice/`; this.book = {}; this.packs = new Map(); this.on = true; this.now = null; }
   async load() { try { this.book = await (await fetch(`${this.base}voice.json`)).json(); } catch (e) { console.warn('voice', e); } }
   // Where the voice goes: mostly dry, a little of the place around it.
-  attach(ctx, out, rev) { this.c = ctx; this.out = ctx.createGain(); this.out.gain.value = 1.15; this.out.connect(out); this.wet = ctx.createGain(); this.wet.gain.value = 0.06; this.wet.connect(rev); }
+  attach(ctx, out, rev) { this.c = ctx; this.out = ctx.createGain(); this.out.gain.value = 1.4; this.out.connect(out); this.wet = ctx.createGain(); this.wet.gain.value = 0.06; this.wet.connect(rev); }
   find(text) { return this.on ? this.book[text] : undefined; }
   pack(n) { if (!this.packs.has(n)) this.packs.set(n, fetch(`${this.base}${n}.mp3`).then((r) => r.arrayBuffer()).catch((e) => (this.packs.delete(n), Promise.reject(e)))); return this.packs.get(n); }
   // Bring the takes in one after another while the player is still reading the card.

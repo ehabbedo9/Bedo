@@ -6,12 +6,13 @@ export class Audio {
   // Browsers only allow sound after a touch.
   start() {
     if (this.c) { this.c.resume(); return; } const c = (this.c = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' })), g = (k, to) => { const x = c.createGain(); x.gain.value = k; x.connect(to); return x; };
-    this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -16; this.comp.ratio.value = 4; this.comp.connect(c.destination); this.master = g(this.on ? 0.9 : 0, this.comp); this.world = g(0.9, this.master); this.sfx = g(0.8, this.master); this.muffle = c.createBiquadFilter(); this.muffle.type = 'lowpass'; this.muffle.frequency.value = 18000; this.world.disconnect(); this.world.connect(this.muffle); this.muffle.connect(this.master);
+    this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -16; this.comp.ratio.value = 4; this.comp.connect(c.destination); this.master = g(this.on ? 0.9 : 0, this.comp); // the score has its own way out: its quiet and its greatness are its own, and only the last peaks are held
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.25; lim.connect(c.destination); this.tape = g(this.on ? 1.1 : 0, lim); this.world = g(0.9, this.master); this.sfx = g(0.8, this.master); this.muffle = c.createBiquadFilter(); this.muffle.type = 'lowpass'; this.muffle.frequency.value = 18000; this.world.disconnect(); this.world.connect(this.muffle); this.muffle.connect(this.master);
     const n = c.sampleRate * 3, b = (this.noise = c.createBuffer(1, n, c.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const br = (this.brown = c.createBuffer(1, n, c.sampleRate)), e = br.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = (l + 0.02 * d[i]) / 1.02; e[i] = l * 3.4; }
-    const L = c.sampleRate * 3.2, ir = c.createBuffer(2, L, c.sampleRate); for (let k = 0; k < 2; k++) { const x = ir.getChannelData(k); let lp = 0; for (let i = 0; i < L; i++) { const t = i / L; lp += (Math.random() * 2 - 1 - lp) * (0.55 - 0.45 * t); x[i] = lp * Math.pow(1 - t, 2.6); } } this.rev = c.createConvolver(); this.rev.buffer = ir; this.wet = g(0.5, this.master); this.rev.connect(this.wet); this.vox.attach(c, this.master, this.rev); this.score.attach(c, this.master, this.rev); this.ready.then(() => { this.score.begin(); this.vox.warm(); });
+    const L = c.sampleRate * 3.2, ir = c.createBuffer(2, L, c.sampleRate); for (let k = 0; k < 2; k++) { const x = ir.getChannelData(k); let lp = 0; for (let i = 0; i < L; i++) { const t = i / L; lp += (Math.random() * 2 - 1 - lp) * (0.55 - 0.45 * t); x[i] = lp * Math.pow(1 - t, 2.6); } } this.rev = c.createConvolver(); this.rev.buffer = ir; this.wet = g(0.5, this.master); this.rev.connect(this.wet); this.vox.attach(c, this.master, this.rev); this.score.attach(c, this.tape, this.rev); this.ready.then(() => { this.score.begin(); this.vox.warm(); });
     if (this.want) this.mix(this.want); this.loop(); // the first touch comes after the menu has already asked for its place
   }
-  mute(m) { this.on = !m; if (this.c) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.c.currentTime, 0.1); }
+  mute(m) { this.on = !m; if (this.c) { this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.c.currentTime, 0.1); this.tape.gain.setTargetAtTime(m ? 0 : 1.1, this.c.currentTime, 0.1); } }
   pause(p) { if (!this.c) return; p ? this.c.suspend() : this.c.resume(); this.score.pause(p); }
   // ---------- places ----------
   src(buf, { f = 800, q = 0.6, type = 'bandpass', k = 0 } = {}) { const c = this.c, s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = Math.random(); s.playbackRate.value = rnd(0.94, 1.06); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = k; s.connect(fl).connect(g).connect(this.world); s.start(0, Math.random() * 2); return { s, fl, g }; }
@@ -58,7 +59,9 @@ export class Audio {
   say(text, o) { const h = this.vox.speak(text, o); if (h) this.score.duck(0.5); return h; }
   hush() { this.vox.stop(); this.score.duck(1); }
   // ---------- music ----------
-  play(name, s = 5) { this.score.play(name === 'silence' ? null : name, s); }
+  play(name, s = 5, o) { this.score.play(name === 'silence' ? null : name, s, o); }
+  swell(sec, s) { if (this.c) this.score.swell(sec, s); }
+  soon(...names) { this.score.ready(...names); }
   sting(n, k) { if (this.c) this.score.sting(n, k); }
   loop() { // one timer drives the weather's own events
     setInterval(() => { const c = this.c; if (c.state !== 'running') return; const t = c.currentTime; for (const b of Object.values(this.beds)) if (b.ev && b.lvl > 0 && t > b.next) { b.ev[2](); b.next = t + rnd(b.ev[0], b.ev[1]); } }, 60); }

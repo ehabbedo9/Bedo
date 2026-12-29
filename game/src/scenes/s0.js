@@ -13,6 +13,6 @@ export default {
     const john = { n: 'يوحنا', h: w.old }; audio.mix({ night: 0.5, fire: 0.8, wind: 0.35 }); audio.play('title'); await d.wait(0.6); await d.open(); s.focus(w.old, 0.6); await d.wait(2.4); w.old.lookAt(s.cam);
     await d.say(john, 'اقترب يا بُنيّ. لم يعد بصري كما كان.'); await d.wait(0.6); d.keep('s0'); w.old.lookAt(null); await d.say(john, 'لكنني كلما أغمضتُ عينيّ… رأيتُه.'); w.old.face.blink = 1; await d.wait(1.6); w.old.face.blink = 0; w.old.lookAt(s.cam);
     await d.say(john, 'اسمي يوحنا. مشيتُ معه، وأكلتُ معه، وأسندتُ رأسي إلى صدره.'); w.old.face.smile = 0.6; await d.wait(0.5); await d.say(john, 'أغمِض عينيك معي… وسأُريك ما رأيناه.'); w.old.face.blink = 1;
-    await d.hold(3.2, null, { hint: 'اضغط العين واتركها مغمضة' }); audio.mix({ night: 0.3 }, 2); await d.fade(1, 0.5);
+    audio.swell(6.5, 3); await d.hold(4.6, null, { hint: 'اضغط العين واتركها مغمضة' }); audio.mix({ night: 0.3 }, 2); await d.fade(1, 0.5);
   },
 };

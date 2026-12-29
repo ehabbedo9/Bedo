@@ -17,7 +17,7 @@ export default {
     s.view([0, 1.3, 0.75], 0, -0.13, { limY: 1.3, limP: 0.5, fov: 54 }); return w;
   },
   async run(d, w, { audio, stage: s }) {
-    const j = J(w.j), u = s.film.u; audio.mix({ water: 0.9, fire: 0.55, birds: 0.2, wind: 0.2 }); audio.play('shore'); await d.wait(0.8); await d.open(); await d.wait(3.2); w.j.lookAt(s.cam); await d.wait(0.6);
+    const j = J(w.j), u = s.film.u; audio.mix({ water: 0.9, fire: 0.55, birds: 0.2, wind: 0.2 }); audio.play('shore'); audio.soon('finale'); await d.wait(0.8); await d.open(); await d.wait(3.2); w.j.lookAt(s.cam); await d.wait(0.6);
     await d.say(j, 'هَلُمُّوا تَغَدَّوْا!', { ref: 'يوحنا ٢١: ١٢' }); w.j.lookAt(null); s.focus(V(0, 0.35, -1.75), 0.8); await d.think('أنكرتُه ثلاث مرات. ومع ذلك أشعل لنا نارًا، وخبز لنا خبزًا.'); await d.tap({ at: V(0, 0.3, -1.75), label: 'النار' }, { hint: 'مدّ يديك إلى الدفء' }); await d.think('لم أقدر أن أرفع عينيّ إليه.');
     d.tween(16, (k) => w.dawn(0.45 * k)).catch(() => {});
     await d.blink(async () => { [w.john, w.andrew].forEach((h) => (h.root.visible = false)); w.seats.slice(1).forEach((m) => (m.visible = false)); w.j.at(0.10, 0.06, -2.35, 0); w.seats[0].position.set(0.10, 0, -2.45); w.fire.move(-1.05, -1.95); w.j.lookAt(s.cam); s.view([0, 1.14, -0.45], 0, 0.0, { limY: 1.1, limP: 0.45, fov: 42 }); s.focus(w.j, 1); }, { hint: 'ارفع عينيك إليه. ارمِش' });
@@ -25,11 +25,11 @@ export default {
     await d.say({ n: 'بطرس', gold: true }, 'يَارَبُّ، أَنْتَ تَعْلَمُ كُلَّ شَيْءٍ. أَنْتَ تَعْرِفُ أَنِّي أُحِبُّكَ.', { ref: 'يوحنا ٢١: ١٧', look: false }); await d.blink(async () => { u.tears.value = 0; w.j.face.smile = 0.75; w.j.face.sorrow = 0; }, { min: 0.5, hint: 'امسح دموعك. ارمِش' }); await d.wait(0.8);
     d.tween(12, (k) => w.dawn(0.45 + 0.35 * k)).catch(() => {}); await d.say(j, 'ارْعَ غَنَمِي.', { ref: 'يوحنا ٢١: ١٧', sec: 3 }); await d.think('لم يسألني لماذا هربت. سألني إن كنتُ أحبه.'); await d.wait(1.2);
     // ---- everything, once more, behind the lids
-    const back = async () => { const L = w.memory, step = 3.4, T0 = d.t, at = (n) => d.until(() => d.t - T0 >= 1.2 + n * step); audio.mix({ water: 0.25 }, 3); await d.wait(1.2); d.drift(true, L); if (d.mem) Object.assign(d.mem, { k: 1.15, s: step, t: step });
+    const back = async () => { audio.play('finale', 5, { to: 45 }); const L = w.memory, step = 3.4, T0 = d.t, at = (n) => d.until(() => d.t - T0 >= 1.2 + n * step); audio.mix({ water: 0.25 }, 3); await d.wait(1.2); d.drift(true, L); if (d.mem) Object.assign(d.mem, { k: 1.15, s: step, t: step });
       await at(3.1); await d.say(J(null), 'فَلْيُضِئْ نُورُكُمْ هَكَذَا قُدَّامَ النَّاسِ', { ref: 'متى ٥: ١٦' }); await at(4.4); await d.say(J(null), 'اذْهَبْ. إِيمَانُكَ قَدْ شَفَاكَ', { ref: 'مرقس ١٠: ٥٢' }); await at(7.05); await d.say(J(null), 'يَا أَبَتَاهُ، اغْفِرْ لَهُمْ، لِأَنَّهُمْ لَا يَعْلَمُونَ مَاذَا يَفْعَلُونَ', { ref: 'لوقا ٢٣: ٣٤' }); await at(8.55); await d.say(J(null), 'يَا مَرْيَمُ', { ref: 'يوحنا ٢٠: ١٦' }); await at(9.15); d.drift(false); await d.wait(0.6);
       await d.say(J(null), 'طُوبَى لِلَّذِينَ آمَنُوا وَلَمْ يَرَوْا', { ref: 'يوحنا ٢٠: ٢٩' }); await d.wait(0.6);
       w.fire.level(0); w.fire.hide(); w.seats.forEach((m) => (m.visible = false)); w.j.play('Stand', 0); w.j.at(0.04, 0, -2.15, 0); w.j.lookAt(s.cam); w.j.arm('Left', [0.42, 1.12, 0.42]); w.j.arm('Right', [-0.42, 1.12, 0.42]); w.dawn(1); s.view([0, 1.6, 0.25], 0, -0.03, { limY: 1.3, limP: 0.5, fov: 42 }); s.focus(w.j, 1); audio.mix({ water: 0.6, birds: 0.9 }, 3); };
-    audio.play('finale', 7); await d.blink(back, { hint: 'أغمِض عينيك للمرة الأخيرة', lines: [] }); d.keep('s10'); await d.wait(3); await d.say(j, 'وَهَا أَنَا مَعَكُمْ كُلَّ الْأَيَّامِ إِلَى انْقِضَاءِ الدَّهْرِ', { ref: 'متى ٢٨: ٢٠', sec: 6 }); await d.wait(1.5);
+    await d.blink(back, { hint: 'أغمِض عينيك للمرة الأخيرة', lines: [] }); audio.swell(3.2); d.keep('s10'); await d.wait(5.6); await d.say(j, 'وَهَا أَنَا مَعَكُمْ كُلَّ الْأَيَّامِ إِلَى انْقِضَاءِ الدَّهْرِ', { ref: 'متى ٢٨: ٢٠', sec: 6 }); await d.wait(1.5);
     d.film('bloom', 0.9, 9).catch(() => {}); d.tween(12, (k) => (u.white.value = k ** 2)).catch(() => {}); await d.think('رأيتَه الآن… كما رأيناه.', { sec: 4 }); await d.wait(1.6); await d.think('كنتَ هناك. رأيتَ بعيونهم. والآن افتح عينيك.', { sec: 6.5 }); await d.until(() => u.white.value > 0.98, 6); await d.wait(1.5); await d.fade(1, 4);
   },
 };

@@ -27,16 +27,16 @@
     },
     "alphaPixels": 4111,
     "variance": 167,
-    "colorBuckets": 63,
+    "colorBuckets": 61,
     "metrics": {
-      "colorBuckets": 81,
+      "colorBuckets": 80,
       "colorEntropyBits": 4.45,
       "edgeDensity": 0.118,
       "luminance": {
-        "mean": 68.4,
+        "mean": 68.5,
         "p5": 35.9,
-        "p95": 134.6,
-        "contrast": 98.8
+        "p95": 133.6,
+        "contrast": 97.8
       },
       "dominantColorShare": 0.153,
       "nonBackgroundShare": 0.847

@@ -17,17 +17,17 @@ Everything ran in Chromium with a software renderer, so **no frame rate here say
 
 | Scene | Version 1 | Version 2 | Pictures, MB |
 |---|---|---|---|
-| Prologue | new | 100k / 21 | 62 |
+| Prologue | new | 101k / 21 | 62 |
 | 1 | 205k / 76 | 242k / 79 | 142 |
-| 2 | 247k / 55 | 268k / 48 | 105 |
-| 3 | 268k / 29 | 290k / 28 | 80 |
+| 2 | 247k / 55 | 273k / 48 | 105 |
+| 3 | 268k / 29 | 298k / 28 | 80 |
 | 4 | 341k / 92 | 370k / 81 | 128 |
-| 5 | 208k / 47 | 238k / 45 | 101 |
-| 6 | 351k / 75 | 337k / 70 | 105 |
-| 7 | 415k / 64 | 415k / 63 | 125 |
-| 8 | 391k / 69 | 368k / 63 | 125 |
-| 9 | 161k / 17 | 160k / 21 | 80 |
-| Epilogue | new | 271k / 42 | 133 |
+| 5 | 208k / 47 | 241k / 45 | 101 |
+| 6 | 351k / 75 | 347k / 70 | 105 |
+| 7 | 415k / 64 | 422k / 63 | 125 |
+| 8 | 391k / 69 | 369k / 63 | 125 |
+| 9 | 161k / 17 | 165k / 21 | 80 |
+| Epilogue | new | 276k / 42 | 133 |
 
 The targets were 300k triangles, 150 calls and 128 MB. Scenes 4, 6, 7 and 8 go over on triangles for some moments, 7 the most (the arrest, with five people in full detail).
 The count includes the shadow pass. Resolution falls by itself when frames are slow, and the player can choose Low.

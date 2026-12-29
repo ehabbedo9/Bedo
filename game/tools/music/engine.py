@@ -26,7 +26,7 @@ _t = np.arange(-TAPS//2+1, TAPS//2+1)[None,:] - np.arange(PH+1)[:,None]/PH
 SINC = (np.sinc(_t*.94)*.94*np.kaiser(2*4096+1, 7.5)[np.clip((_t/(TAPS/2)*4096+4096).round().astype(int),0,8192)]).astype(np.float32)
 SINC /= SINC.sum(1, keepdims=True)
 
-@njit(cache=True, fastmath=True)
+@njit(cache=True, fastmath=True, nogil=True)
 def resamp(x, pos, sinc):
     n, N = len(pos), x.shape[0]; out = np.zeros((n,2), np.float32)
     for i in range(n):
@@ -39,7 +39,7 @@ def resamp(x, pos, sinc):
         out[i,0] = a; out[i,1] = b
     return out
 
-@njit(cache=True, fastmath=True)
+@njit(cache=True, fastmath=True, nogil=True)
 def tvlp(x, fc, sr):
     """two cascaded one-pole low-passes with a time-varying cutoff (brightness follows dynamics)"""
     a0=a1=b0=b1=0.; n=len(x)
@@ -49,7 +49,7 @@ def tvlp(x, fc, sr):
         b0 += g*(x[i,1]-b0); b1 += g*(b0-b1); x[i,1] = b1
     return x
 
-@njit(cache=True, fastmath=True)
+@njit(cache=True, fastmath=True, nogil=True)
 def limiter(x, ceil, look, rel):
     n=len(x); g=np.ones(n+look, np.float32); cur=1.
     pk=np.maximum(np.abs(x[:,0]),np.abs(x[:,1]))
@@ -75,15 +75,6 @@ def limiter(x, ceil, look, rel):
         s[i]=acc/w
     return s
 
-@njit(cache=True, fastmath=True)
-def glue(level_db, thr, ratio, att, rel):
-    n=len(level_db); g=np.zeros(n); e=0.
-    for i in range(n):
-        o=level_db[i]-thr; k=6.                                          # soft knee
-        r = 0. if o<-k else ((o+k)**2/(4*k) if o<k else o)*(1-1/ratio)
-        e += (r-e)*(att if r>e else rel); g[i]=-e
-    return g
-
 # ---------------------------------------------------------------- sample bank
 class Bank:
     def __init__(s):
@@ -103,7 +94,7 @@ class Bank:
             if x.shape[1]==1: x = np.repeat(x,2,1)
             on = max(0, int((r["on"]-.012)*sr)); x = x[on:]
             x = np.concatenate([np.zeros((16,2),np.float32), x*np.minimum(1,np.arange(len(x))/(.003*sr))[:,None].astype(np.float32)])
-            if r["inst"] in ("violin","cb","horn"):                                   # even out the player's own swells: the score shapes the note
+            if r["inst"] in ("violin","cb","horn","chf","chm","horns","tbn","tuba"):                                   # even out the player's own swells: the score shapes the note
                 h = int(.04*sr); e = np.sqrt(np.add.reduceat((x**2).mean(1), np.arange(0,len(x),h))/h)+1e-7; e = np.convolve(np.pad(e,2,"edge"), np.hanning(7)[1:-1]/np.hanning(7).sum(), "valid")
                 a, b = int((r["at"]+.12)*sr/h), max(4,int(min(r["end"],r["dur"]-.3)*sr/h)); g = np.ones(len(e))
                 if b-a > 8: g[a:b] = np.clip((np.median(e[a:b])/e[a:b])**.65, .5, 2.); g[:a] = g[a]; g[b:] = g[b-1]; x = x*np.interp(np.arange(len(x)), (np.arange(len(g))+.5)*h, g)[:,None].astype(np.float32)
@@ -114,7 +105,8 @@ class Bank:
         q = [r for r in s.by[inst] if r["layer"]==layer]; d = min(abs(r["midi"]-m) for r in q); e = min(s.by[inst], key=lambda r:abs(r["midi"]-m))
         if d > abs(e["midi"]-m)+1.5 and d > 2.6: q = [r for r in s.by[inst] if r["layer"]==e["layer"]]     # a hole in this layer: another layer's own note beats a far transposition
         ds = sorted({round(r["midi"]*2)/2 for r in q}, key=lambda k: abs(k-m)); k = ds[0]
-        if alt and len(ds)>1 and abs(ds[1]-m) < 3.6: k = ds[1]
+        alt = min(alt,len(ds)-1)
+        if alt and abs(ds[alt]-m) < 3.6: k = ds[alt]
         q = [r for r in q if round(r["midi"]*2)/2==k]
         return q[rr % len(q)]
     def layers(s, inst): return sorted({r["layer"] for r in s.by[inst]})
@@ -168,23 +160,29 @@ STYLE = {
  "vc_tr":  dict(solo=0, rng=30, fc=(1800,7000), vib=None, port=0, xf=.35),
  "glass":  dict(solo=1, rng=26, fc=(3000,7000), vib=None, port=0, xf=.50, lay=(.6,)),
  "vox":    dict(solo=1, src="cello", rng=26, fc=(1500,4200), vib=(5.1,.20), port=.22, xf=.30, lay=(.80,), wob=.055, xfd=.6),   # a far choir, see vowels()
+ # the recorded choir: women and men, always several samples deep, opening from a covered "oo" to a bright "ah" with the dynamics
+ "chf":    dict(solo=0, rng=27, fc=(1500,11000), vib=None, port=.08, xf=.60, lay=(), wob=.030, xfd=.55),
+ "chm":    dict(solo=0, rng=27, fc=(1200,10000), vib=None, port=.08, xf=.60, lay=(), wob=.030, xfd=.55),
+ "horns":  dict(solo=0, rng=29, fc=(750,7000),   vib=None, port=.04, xf=.35, lay=(), wob=.014, xfd=.16),
+ "tbn":    dict(solo=0, rng=30, fc=(500,4200),   vib=None, port=.04, xf=.30, lay=(), wob=.014, xfd=.16),
+ "tuba":   dict(solo=0, rng=28, fc=(400,2600),   vib=None, port=0,   xf=.30, lay=(), wob=.010, xfd=.14),
  "harm":   dict(solo=0, src="vn",    rng=26, fc=(150,420),   vib=None, port=.05, xf=.50, xfd=.7),                             # flautando harmonics
 }
 # long, soft attacks and releases: nothing in this score starts with an edge
 ATT = {"vn":.34,"va":.32,"vc":.30,"glass":.9,"violin":.13,"cello":.09,"flute":.10,"flute_x":.12,"horn":.18,"cb":.20,
-       "vn_tr":.30,"va_tr":.30,"vc_tr":.28,"vox":.95,"harm":1.3}
+       "vn_tr":.30,"va_tr":.30,"vc_tr":.28,"vox":.95,"harm":1.3,"chf":.55,"chm":.55,"horns":.20,"tbn":.24,"tuba":.22}
 REL = {"vn":.75,"va":.75,"vc":.80,"glass":1.8,"violin":.36,"cello":.36,"flute":.24,"flute_x":.28,"horn":.40,"cb":.7,
-       "vn_tr":.6,"va_tr":.6,"vc_tr":.6,"vox":1.6,"harm":1.8}
+       "vn_tr":.6,"va_tr":.6,"vc_tr":.6,"vox":1.6,"harm":1.8,"chf":1.3,"chm":1.3,"horns":.50,"tbn":.50,"tuba":.50}
 
 def smooth(t): t = np.clip(t,0,1); return t*t*(3-2*t)
 
-def sustain(inst, m, t0, dur, dyn, rng, li=None, lo=None, port=False, pout=False, rr=0, alt=0, att=None, rel=None, swell=1., vibs=1., det=0.):
+def sustain(inst, m, t0, dur, dyn, rng, li=None, lo=None, port=False, pout=False, rr=0, alt=0, att=None, rel=None, swell=1., vibs=1., det=0., skip=0., flip=False):
     """one bowed/blown note. dyn: function(time array)->0..1. li/lo: pitch of the note tied in/out by legato.
     returns (start time, stereo array)"""
     S = STYLE[inst]; src = S.get("src",inst); B = bank(); att = att or ATT[inst]; rel = rel or REL[inst]
     xfd = min(S.get("xfd", .12 if S["solo"] else .34), dur*.35)                        # legato overlap
     dmid = float(np.max(dyn(t0+dur*np.array([.15,.4,.6]))))
-    if S["solo"]:
+    if "lay" in S:
         lay = [sum(dmid > k for k in S["lay"])]; have = B.layers(src); lay = [min(have, key=lambda k:abs(k-lay[0]))]
     else: lay = [0,1]
     r0 = B.pick(src, m, lay[0], rr, alt)
@@ -229,10 +227,11 @@ def sustain(inst, m, t0, dur, dyn, rng, li=None, lo=None, port=False, pout=False
     for q, L in enumerate(lay):
         r = B.pick(src, m, L, rr, alt); sr = r["sr"]
         rate = 2**((m+p-r["midi"])/12)*sr/SR
-        off = (min(max(r["at"]*1.1,.16), .7) if li is not None else 0)*sr + 16
+        off = (min(max(r["at"]*1.1,.16), .7) if li is not None else skip)*sr + 16
         pos = off + np.concatenate([[0],np.cumsum(np.interp(ts, tcs, rate))[:-1]])
         x = B.extend(r, int(pos[-1])+64, S["xf"], rng); y = resamp(x, pos, SINC)
-        if not S["solo"]:
+        if flip: y = y[:,::-1].copy()                                          # the same singers seen from the other side: width without a chorus effect
+        if len(lay) > 1:
             mix = smooth((dd-.34)/.42); w = np.cos(mix*np.pi/2) if q==0 else np.sin(mix*np.pi/2)
             y *= np.interp(ts, tcs, w).astype(np.float32)[:,None]
         out += y
@@ -241,7 +240,7 @@ def sustain(inst, m, t0, dur, dyn, rng, li=None, lo=None, port=False, pout=False
     return t0-pre, out*G[:,None]
 
 HIT = {  # rng dB, brightness (soft, loud) Hz, layer thresholds, damper tau, sustain lift
- "piano": dict(rng=33, fc=(1250,6000), lay=(.62,.90), rel=.60, lift=1.0, slope=-.06, felt=(.016,.45), ring=(1.6,5)),
+ "piano": dict(rng=33, fc=(1500,7500), lay=(.62,.90), rel=.60, lift=1.0, slope=-.06, felt=(.016,.45), ring=(1.6,5)),
  "harp":  dict(rng=29, fc=(2500,8000),  lay=(0,0,.82), rel=.9, lift=.0, slope=-.03, felt=(.006,.25), ring=(1.2,3)),
  "glock": dict(rng=30, fc=(3000,8000), lay=(.45,.8), rel=1.4, lift=0, slope=-.12, felt=(.010,.5)),
  "chime": dict(rng=28, fc=(2200,7000),  lay=(), rel=1.2, lift=0, slope=-.08, felt=(.010,.3)),
@@ -315,7 +314,7 @@ def _early(x, y, seed=3):
 TAIL = None
 # seat: x (m, + = right), y (m in front of the mics), width of the recorded stereo image
 SEAT = {"piano":(-1.2,4.5,.75),"harp":(-6,11,.8),"cello":(1.6,4.2,.5),"violin":(-1.8,4.2,.5),"flute":(1.2,7.5,.4),"flute_x":(1.2,7.5,.4),"horn":(-4.5,10,.6),"cb":(5.6,7.5,.5),"vn":(-4.2,6,.8),"vn2":(-2.2,7,.8),"va":(2.0,7,.8),"vc":(4.2,6,.8),"va_sp":(2,7,.8),"vc_sp":(4.2,6,.8),"cb_sp":(5.6,7.5,.5),
- "vn_tr":(-4.2,6,.8),"va_tr":(2,7,.8),"vc_tr":(4.2,6,.8),"glass":(0,8,1.),"glock":(-5,16,1.),"chime":(4,13,1.),"vox":(0,15,1.3),"voxh":(0,16,1.3),"harm":(-1,14,1.3),"rev":(0,9,1.3),
+ "vn_tr":(-4.2,6,.8),"va_tr":(2,7,.8),"vc_tr":(4.2,6,.8),"glass":(0,8,1.),"glock":(-5,16,1.),"chime":(4,13,1.),"vox":(0,15,1.3),"voxh":(0,16,1.3),"harm":(-1,14,1.3),"chS":(-5.5,15,.62),"chA":(-2,16,.62),"chT":(2.6,16,.62),"chB":(5.5,15,.55),"chD":(0,20,.8),"horns":(-5.5,12,.55),"tbn":(4.5,13,.55),"tuba":(6,13,.4),"wind":(0,14,1.2),"rev":(0,9,1.3),
  "timp":(2,15,.8),"timp_r":(2,16,.8),"perc":(0,16,1.)}
 
 def seat(st, x, y, width, wet):
@@ -336,21 +335,35 @@ def hall(send):
     x = s*.86 + s[:,::-1]*.14
     return np.stack([oaconvolve(x[:,c], TAIL[:,c])[:len(x)] for c in (0,1)],1)
 
-def _plume(rt=6.2, pre=.095, seed=11):
-    """the dream: a very long, wide, dark plate that only answers after ~95 ms, so the note itself stays clear"""
+def _nave(rt=7.4, pre=.080, seed=11):
+    """the cathedral: a very long, wide, dark nave that only answers after ~80 ms, so the note itself stays clear"""
     n = int(rt*1.05*SR); rng = np.random.default_rng(seed); t = np.arange(n)/SR; out = np.zeros((n,2))
     F = np.fft.rfft(rng.normal(size=(n,2)), axis=0); f = np.maximum(np.fft.rfftfreq(n,1/SR),20); lf = np.log2(f/1000)
-    for c,r,l in ((250,.80,-5),(500,1.,-1),(1000,1.,0),(2000,.86,-2),(4000,.58,-7),(8000,.30,-15)):
+    for c,r,l in ((125,.72,-9),(250,.88,-3.5),(500,1.,-.5),(1000,1.,0),(2000,.80,-2),(4000,.50,-7),(8000,.27,-14)):
         m = np.cos(np.clip(lf-np.log2(c/1000),-1,1)*np.pi/2)**2
         out += np.fft.irfft(F*np.sqrt(m)[:,None]*db(l), n, axis=0)*np.exp(-6.91*t/(rt*r))[:,None]
-    out *= smooth(t/.35)[:,None]**.7; out = np.concatenate([np.zeros((int(pre*SR),2)), out])          # blooms instead of striking
+    out *= smooth(t/.30)[:,None]**.7; out = np.concatenate([np.zeros((int(pre*SR),2)), out])          # blooms instead of striking
     return (out/np.sqrt((out**2).sum(0).mean())).astype(np.float32)
-PLUME = None
-def plume(send):
-    global PLUME
-    if PLUME is None: PLUME = _plume()
-    s = sosfilt(butter(2,190,"high",fs=SR,output="sos"), send, axis=0); s = s*.7+s[:,::-1]*.3
-    return wow(np.stack([oaconvolve(s[:,c], PLUME[:,c])[:len(s)] for c in (0,1)],1), 7, .23, 5)
+NAVE = None
+def nave(send, drift=True):
+    global NAVE
+    if NAVE is None: NAVE = _nave()
+    s = sosfilt(butter(2,150,"high",fs=SR,output="sos"), send, axis=0); s = s*.7+s[:,::-1]*.3
+    y = np.stack([oaconvolve(s[:,c], NAVE[:,c])[:len(s)] for c in (0,1)],1); return wow(y, 7, .23, 5) if drift else y
+
+def octave_up(x, L=.15, seed=2):
+    """grains read at double speed: the same chord an octave higher, already blurred"""
+    L = int(L*SR)//4*4; h = L//4; w = np.hanning(L)[:,None]; rng = np.random.default_rng(seed); out = np.zeros_like(x); k = np.arange(L)
+    for i in range(L+500, len(x)-L-500, h): out[i:i+L] += w*x[i-L+2*k+int(rng.integers(-300,300))]*.5
+    return out
+def shimmer(tail):
+    """light above the loud chords only: octave-up of the cathedral's own answer, sent through the nave a second time"""
+    y = octave_up(tail); y = sosfilt(butter(2,(700,5200),"band",fs=SR,output="sos"), y, axis=0); e = 10*np.log10(np.convolve((tail[::441]**2).mean(1), np.hanning(201)/100, "same")+1e-12)
+    g = smooth((e-e.max()+13)/11); return nave(y*np.interp(np.arange(len(y)), np.arange(len(g))*441, g)[:,None], False)
+def swellroom(room, dry, depth=3.):
+    """the room steps back while the music speaks and blooms when it breathes"""
+    e = 10*np.log10(np.convolve((dry[::441]**2).mean(1), np.hanning(81)/40, "same")+1e-12); r = np.percentile(e, 90)
+    g = db(-depth*smooth((e-r+16)/16)); return room*np.interp(np.arange(len(room)), np.arange(len(g))*441, g)[:,None]
 
 def wow(x, cents=3.2, rate=.41, seed=1, flutter=.5):
     """tape: slow periodic wow, slower random drift, a trace of flutter (peak deviation about 2 x `cents`)"""
@@ -388,19 +401,34 @@ def loud(x):
 def truepeak(x):
     from scipy.signal import resample_poly
     return max(np.abs(resample_poly(x[i:i+SR*10+200],4,1,axis=0)).max() for i in range(0,len(x),SR*10))
+def ebu(x):
+    """EBU R128 / Tech 3342: integrated, maximum short-term (3 s), its centre in seconds, loudness range, and the short-term curve (every .1 s, centred)"""
+    import pyloudnorm; y = np.asarray(x, np.float64)
+    for f in pyloudnorm.Meter(SR)._filters.values(): y = np.stack([f.apply_filter(y[:,c]) for c in (0,1)],1)
+    h = SR//10; e = np.add.reduceat((y**2).sum(1), np.arange(0,len(y)//h*h,h))/h; c = np.concatenate([[0],np.cumsum(e)]); L = lambda v: -.691+10*np.log10(v+1e-12)
+    m = (c[4:]-c[:-4])/4; g = m[L(m)>-70]; I = L(g[L(g)>L(g.mean())-10].mean()); st = (c[30:]-c[:-30])/30
+    q = st[L(st)>-70]; q = L(q[L(q)>L(q.mean())-20]); return float(I), float(L(st.max())), float((np.argmax(st)+15)*.1), float(np.percentile(q,95)-np.percentile(q,10)), L(st)
 
-def master(x, lufs, ceil=-2.0, comp=1.6, ride=0.):
-    x = hp(x, 32, 3); x = x*db(lufs-loud(x))
-    if ride:                                                                                    # a hand on the fader over whole phrases (~6 s): quiet pages stay audible, the shape stays
-        h = 4410; e = np.sqrt(np.add.reduceat((x**2).sum(1), np.arange(0,len(x),h))/h+1e-12); w = np.hanning(63); w /= w.sum()
-        g = np.clip(ride*(lufs-20*np.log10(e)), -7, 7)*np.clip((20*np.log10(e)+52)/14,0,1); g = np.convolve(np.pad(g,31,"edge"), w, "valid"); x = x*db(np.interp(np.arange(len(x)), np.arange(len(g))*h, g))[:,None]
-    h = 256; e = np.sqrt(np.add.reduceat((x**2).sum(1), np.arange(0,len(x),h))/h+1e-12)       # slow glue, ~300 ms / 1.5 s
-    gr = glue(20*np.log10(e), lufs+3, comp, 1-np.exp(-h/SR/.3), 1-np.exp(-h/SR/1.5))
-    x = x*db(np.interp(np.arange(len(x)), np.arange(len(gr))*h, gr))[:,None]
-    for _ in range(3):
-        x = x*db(lufs-loud(x)); s = limiter(x.astype(np.float32), db(ceil-.25), int(.006*SR), 1-np.exp(-1/(.18*SR)))
-        d = int(.006*SR)
-        x = x*s[:,None]
-    tp = truepeak(x)
-    if tp > db(ceil): x = x*(db(ceil)/tp)
-    return x
+def ride(x, tl):
+    """mix automation: a slow hand (~5 s) brings the short-term loudness towards the written plan, tl = (times, LUFS). It never moves fast enough to pump"""
+    c = ebu(x)[4]; t = np.arange(len(c))*.1+1.5; w = np.hanning(53); w /= w.sum(); g = np.clip(.9*(np.interp(t, *tl)-c), -12, 14)
+    q = c > c.max()-46; g = np.interp(t, t[q], g[q]); g = np.convolve(np.pad(g,26,"edge"), w, "valid"); return x*db(np.interp(np.arange(len(x))/SR, t, g))[:,None]
+
+def master(x, lufs=None, st=None, plan=None, ceil=-1.7):
+    """real dynamics: the loudest three seconds are set to `st`, everything else follows the score and the written loudness plan. The only
+    other processing is a true-peak limiter that catches a few strokes.  (lufs: one-shots)"""
+    x = hp(x, 30, 3); low = sosfilt(butter(1,120,fs=SR,output="sos"), x, axis=0); x = x-low*.7+low.mean(1,keepdims=True)*.7               # basses to the centre
+    if st is None: x = x*db(lufs-loud(x))
+    else:
+        x = x*db(st-ebu(x)[1])
+        if plan is not None:
+            for _ in range(2): x = ride(x, plan)
+        x = x*db(st-ebu(x)[1])
+    info = {}
+    for _ in range(2):
+        s = limiter(x.astype(np.float32), db(ceil-.25), int(.006*SR), 1-np.exp(-1/(.20*SR))); y = x*s[:,None]
+        x = x*db((lufs-loud(y)) if st is None else (st-ebu(y)[1]))
+    g = -20*np.log10(np.minimum.reduceat(s, np.arange(0,len(s),4410))); info.update(limit_max=round(float(g.max()),1), limit_over1=round(float((g>1).mean()*100),1)); y = x*s[:,None]
+    tp = truepeak(y)
+    if tp > db(ceil): y = y*(db(ceil)/tp)
+    return y.astype(np.float32), info

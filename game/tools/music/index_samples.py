@@ -7,6 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 ROOT = os.environ.get("SMP", "smp")
 V, C, K = f"{ROOT}/vsco/", f"{ROOT}/vcsl/", f"{ROOT}/cello/"
+S = f"{ROOT}/sso/Sonatina Symphonic Orchestra/Samples-looped/"                                  # not Samples/Horns: those carry another licence
 # instrument -> (glob, regex giving note + layer, layer order soft->loud, midi search range)
 SETS = {
  "cello":  (K+"Samples/sus/*.wav",                       r"/([A-G]b?)\d_(\w+)_([dg])\.wav", ["p","mp","mf","f"], (34,82)),
@@ -29,12 +30,17 @@ SETS = {
  "vc_sp":  (V+"Strings/Cello Section/spic/*.wav",         r"_([A-G]#?)\d_(v\d)",  ["v1","v2"], (34,72)),
  "va_sp":  (V+"Strings/Viola Section/spic/*.wav",         r"_([A-G]#?)\d_(v\d)",  ["v1","v2"], (46,88)),
  "cb_sp":  (V+"Strings/Solo Contrabass/Spic/*.wav",       r"_([A-G]#?)\d_(v\d)",  ["v1","v3"], (22,62)),
+ "chf":    (S+"Chorus/chorus-female-*.wav",                r"-([a-g]#?)\d()\.wav", [""], (64,87)),
+ "chm":    (S+"Chorus/chorus-male-*.wav",                  r"-([a-g]#?)\d()\.wav", [""], (40,69)),
+ "horns":  (S+"Horns/horns-sus-*.wav",                     r"-([a-g]#?)\d()\.wav", [""], (38,72)),
+ "tbn":    (S+"Trombones/trombones-sus-*.wav",             r"-([a-g]#?)\d()\.wav", [""], (38,78)),
+ "tuba":   (S+"Tuba/tuba-sus-*.wav",                       r"-([a-g]#?)\d()\.wav", [""], (26,57)),
  "timp":   (C+"Membranophones/Struck Membranophones/Timpani 1/Hit/*.wav", r"Timpani(\d)_Hit_(v\d)", ["v2","v3","v4"], (34,62)),
  "timp_r": (C+"Membranophones/Struck Membranophones/Timpani 1/Roll/*.wav", r"Timpani(\d)_Roll_(v\d)", ["v2","v3","v4","v5"], (34,62)),
 }
 KETTLE = {1:(40.8,43),2:(46,48.2),3:(48.6,50.2),4:(51.5,53),5:(54,55.4)}                      # where the principal mode of each timpano lies
 PC = {"C":0,"D":2,"E":4,"F":5,"G":7,"A":9,"B":11}
-def pc(n): return (PC[n[0]] + (n[1:]=="#") - (n[1:]=="b")) % 12
+def pc(n): n = n[0].upper()+n[1:]; return (PC[n[0]] + (n[1:]=="#") - (n[1:]=="b")) % 12
 def hz(m): return 440*2**((m-69)/12)
 
 def salience(x, sr, f):
@@ -75,7 +81,7 @@ def one(a):
     pk = env.max(); on = int(np.argmax(env > pk*.03)); on_t = on*h/sr
     st = inst in ("piano","harp","glock","chime","timp","vc_sp","va_sp","cb_sp")
     if st: a0, a1_ = on_t+.08, min(on_t+(.45 if inst in("glock",) else 1.0), len(m)/sr)
-    else:  a0, a1_ = on_t+.6, min(on_t+2.6, len(m)/sr-.2)
+    else:  a0, a1_ = on_t+.6, min(on_t+(6. if inst in ("chf","chm") else 2.6), len(m)/sr-.2)
     if inst[-3:]=="_sp": a0, a1_ = on_t+.02, min(on_t+.4, len(m)/sr)
     seg = m[int(a0*sr):int(a1_*sr)]
     if len(seg) < 4000: seg = np.pad(seg, (0,4000-len(seg)))
@@ -102,6 +108,12 @@ def one(a):
         fs=np.array(fs); w=fs[:,1]>np.percentile(fs[:,1],25)-1e-9
         F0=float(np.exp(np.median(np.log(fs[w,0])))); conf=float(np.median(fs[:,1]))
     midi=69+12*np.log2(F0/440)
+    if inst in ("chf","chm"):                     # many singers, no single period: take the centre of gravity of the first partials
+        W=int(.6*sr); q=[]; fr=np.arange((1<<17)+1)*sr/(1<<18)
+        for a in range(0,len(seg)-W,W//2):
+            P=np.abs(np.fft.rfft(seg[a:a+W]*np.hanning(W),1<<18))**2
+            for h_ in (1,2,3): w=(fr>F0*h_*2**(-.8/12))&(fr<F0*h_*2**(.8/12)); q.append(((1200*np.log2(fr[w]/F0/h_)*P[w]).sum(),P[w].sum()))
+        q=np.array(q); midi+=q[:,0].sum()/q[:,1].sum()/100
     # level: median rms of the sustained part (struck: rms of first 0.6 s)
     i0=int((on_t+(.0 if st else .5))*sr); lev=float(np.sqrt((m[i0:i0+int(sr*((.25 if inst[-3:]=='_sp' else .6) if st else 2))]**2).mean()))
     ref=float(np.median(env[int((on_t+.4)/.005):int((on_t+2)/.005)+1])) if not st else pk

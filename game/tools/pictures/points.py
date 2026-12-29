@@ -15,3 +15,4 @@ at('5a', None, (.85, .13), (.1, .45)); at('6b', None, (.636, .46), (.1, .42)); a
 at('f4', None, (.505, .7))
 at('7d', look=dict(exposure=.72, tint=[.92, .96, 1.08])) # the sky came out too bright for that night
 at('6f', None, (.476, .7)); at('7e', None, (.5, .36)); at('8c', None, (.495, .36)); at('8d', None, (.318, .74)); at('aa', None, (.36, .3)); at('ab', None, (.5, .8))
+at('8b', look=dict(exposure=.78, sat=.82, tint=[.95, .98, 1.05])); at('8e', look=dict(exposure=.5, sat=.7, tint=[.92, .97, 1.08])); at('9c', look=dict(exposure=.74)) # one day, one weather; and no glare

@@ -15,12 +15,14 @@ float gr( vec2 p ){ vec3 a = fract( vec3( p.xyx ) * .1031 ); a += dot( a, a.yzx 
 float n( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f*f*(3.-2.*f); return mix( mix( h(i), h(i+vec2(1,0)), f.x ), mix( h(i+vec2(0,1)), h(i+vec2(1,1)), f.x ), f.y ); }
 // Looking past what is near: a short search along the line of sight through the depth of the picture.
 vec2 see( sampler2D z, vec2 uv, vec2 o ){ vec2 q = uv; for ( int i = 0; i < 5; i++ ) q = uv - o * ( texture2D( z, clamp( q, .002, .998 ) ).r - .5 ); return q; }
+// A clip is softer than its picture. Wherever the two still agree, the fine grain of the picture (pores, threads, stone) is laid back over the moving one.
+vec3 alive( vec3 c, vec3 lo, vec3 f ){ vec3 d = abs( f - lo ); return f + ( c - lo ) * ( 1. - smoothstep( .025, .10, max( d.r, max( d.g, d.b ) ) ) ); }
 struct Shot { vec3 c, s, g; };
 Shot shot( sampler2D p, sampler2D z, sampler2D v, sampler2D w, vec4 r, vec2 k, vec2 o, float m, vec2 uv ){
   Shot S; vec2 q = r.xy + uv * r.zw; q = see( z, q, o );
   if ( ripple > .001 ) { float y = 1. - q.y; q.x += ripple * .0035 * smoothstep( .55, 1., y ) * sin( y * 140. + time * 1.7 + 3. * n( vec2( y * 30., time * .4 ) ) ); }
   vec2 e = clamp( q, .001, .999 ); S.c = texture2D( p, e ).rgb;
-  if ( k.x > .002 ) S.c = mix( S.c, texture2D( v, e ).rgb, k.x ); if ( k.y > .002 ) S.c = mix( S.c, texture2D( w, e ).rgb, k.y );
+  if ( k.x + k.y > .002 ) { vec3 c = S.c, lo = textureLod( p, e, 1.3 ).rgb; if ( k.x > .002 ) S.c = mix( S.c, alive( c, lo, texture2D( v, e ).rgb ), k.x ); if ( k.y > .002 ) S.c = mix( S.c, alive( c, lo, texture2D( w, e ).rgb ), k.y ); }
   S.s = textureLod( p, e, 3.6 ).rgb; S.g = textureLod( p, e, 5.6 ).rgb;
   if ( tall > .001 ) { float d = max( - q.y, q.y - 1. ), f = smoothstep( -.12, .02, d ); vec2 b = vec2( e.x, clamp( q.y < .5 ? .10 - q.y * .3 : 1.9 - q.y, .06, .94 ) ); vec3 ex = textureLod( p, b, 6.2 ).rgb * .42 * exp( - max( d, 0. ) * 2.6 ); S.c = mix( S.c, ex, f ); S.s = mix( S.s, ex, f ); S.g = mix( S.g, ex, f ); }
   return S; }

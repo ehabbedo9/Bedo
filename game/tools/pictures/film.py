@@ -1,4 +1,5 @@
 # film.py jobs.json : [{img, p, out, w, h, n, seed}] — a still picture and a sentence become a few seconds of film. Four steps, on the processor.
+# The frames are drawn by TAEW2.2-Super (github.com/madebyollin/taehv, MIT): seconds instead of minutes. FULL=1 draws them with Wan's own decoder.
 import sys,json,os,struct,hashlib,time,torch,numpy as np
 from PIL import Image
 from diffusers import WanTransformer3DModel,AutoencoderKLWan
@@ -15,7 +16,8 @@ if J:
     with torch.device('meta'): tr=WanTransformer3DModel.from_config(c)
     miss=tr.load_state_dict(weights(W+'turbo/Wan22-Turbo/Wan2_2-TI2V-5B-Turbo_fp16.safetensors'),strict=False,assign=True); print('missing',miss.missing_keys[:4],'extra',miss.unexpected_keys[:4])
     from diffusers.models.transformers.transformer_wan import WanRotaryPosEmbed
-    tr.rope=WanRotaryPosEmbed(c['attention_head_dim'],c['patch_size'],c['rope_max_seq_len']); tr.eval(); va=AutoencoderKLWan.from_pretrained(W+'vae',torch_dtype=torch.float32).eval()
+    tr.rope=WanRotaryPosEmbed(c['attention_head_dim'],c['patch_size'],c['rope_max_seq_len']); tr.eval(); sys.path.insert(0,R+'/tae'); from taehv import TAEHV; tae=TAEHV(R+'/tae/taew2_2_super.pth').eval().to(memory_format=torch.channels_last); FULL=os.environ.get('FULL')
+    va=AutoencoderKLWan.from_pretrained(W+'vae',torch_dtype=torch.float32).eval()
     M=torch.tensor(va.config.latents_mean).view(1,-1,1,1,1); D=torch.tensor(va.config.latents_std).view(1,-1,1,1,1); print('camera up',round(time.time()-t),flush=True)
     for j in J:
         t0=time.time(); w,h,n=j['w'],j['h'],j['n']; g=torch.Generator().manual_seed(j.get('seed',1)); e=torch.load(f"{R}/wemb/{key(j['p'])}.pt"); e=torch.cat([e,e.new_zeros(512-len(e),4096)])[None].to(bf)
@@ -28,8 +30,10 @@ if J:
                 s=S[i]; q=(1-m)*c0+m*x; ts=(m[0,0,:,::2,::2]*s*1000).flatten()[None]
                 v=tr(hidden_states=q.to(bf),timestep=ts,encoder_hidden_states=e,return_dict=False)[0].float(); x0=q-s*v; r=S[i+1]
                 x=x0 if r==0 else (1-r)*x0+r*torch.randn(x.shape,generator=g)
-            z=((1-m)*c0+m*x)*D+M; t2=time.time()
-            with torch.autocast('cpu',bf): o=va.decode(z,return_dict=False)[0]
-        o=((o[0].float().clamp(-1,1)+1)*127.5).round().byte().permute(1,2,3,0).numpy(); os.makedirs(os.path.dirname(j['out']),exist_ok=True)
+            z=(1-m)*c0+m*x; t2=time.time()
+            with torch.autocast('cpu',bf):
+                if FULL: o=(va.decode(z*D+M,return_dict=False)[0][0].float().clamp(-1,1).permute(1,2,3,0)+1)/2
+                else: o=tae.decode_video(z.transpose(1,2),parallel=False,show_progress_bar=False)[0].float().permute(0,2,3,1)
+        o=(o*255).round().byte().numpy(); os.makedirs(os.path.dirname(j['out']),exist_ok=True); torch.save(z[0].half(),j['out'][:-4]+'.pt')
         import subprocess; subprocess.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r','24','-i','-','-c:v','libx264','-crf','10','-preset','veryfast','-pix_fmt','yuv420p',j['out']],input=o.tobytes(),check=True)
         print(os.path.basename(j['out']),o.shape,'see',round(t1-t0),'think',round(t2-t1),'draw',round(time.time()-t2),'s',flush=True)

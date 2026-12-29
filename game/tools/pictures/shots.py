@@ -1,5 +1,6 @@
 # Every picture of the film: name -> (who is in it, what is seen, seed). People are given by their reference face, so they stay themselves.
 # The camera is always the eyes of the one who was there.
+# Two were finished by hand after painting: 3f is a crop (200, 14, 1088, 514) of the painted picture, 9c was made darker with .90 * x ** 1.45.
 STYLE = " Plain draped robes and mantles of first-century Judea and Galilee in smooth woven linen cloth, real skin texture with pores, natural light only, clear air, 65mm film, 40mm lens, natural colour, soft contrast, shallow depth of field, photorealistic cinematic film still."
 EMPTY = {'7k', '1b', '1e', '2i', '3g', '5b', '6f', '7f', '8e', '8g', '9a', '9b', 'ab', 'f5', '8b'} # nobody there: the sentence about robes would bring people in
 PLAIN = " Natural light only, clear air, 65mm film, 40mm lens, natural colour, soft contrast, shallow depth of field, photorealistic cinematic film still."

@@ -18,3 +18,4 @@ MOTION = {
  'aa': dict(i="The man kneels by the small charcoal fire, holds out the bread and looks at us, smoke drifts, water laps the pebbles." + CAM, s=sp(MAN, 'cheerfully, inviting us')), 'ab': dict(i="Embers glow, thin smoke rises from the fish and bread, water laps softly behind." + CAM), 'ac': dict(i=li(MAN, 'looks at us and waits for our answer'), s=sp(MAN, 'very quietly, asking')), 'ad': dict(i=li(MAN, 'smiles at us with joy, sunlight brightens on his face'), s=sp(MAN, 'joyfully')), 'ae': dict(i=li(MAN, 'looks at us with love, wind in his hair and clothes, sun glitters on the lake'), s=sp(MAN, 'warmly and firmly')),
  't': dict(i="The man walks slowly away through the tall golden grass, the grass waves in the wind, mist drifts over the lake, the sun rises." + CAM),
 }
+LONG = set('1a 1c 1e 2a 2d 2i 3b 3g 5b 5d 6f 7d 7f 7g 7k 8a 8e 8g 9a 9b ab f5 t'.split()) # these melt into their own beginning, so they need more frames

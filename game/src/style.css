@@ -48,6 +48,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #points path{display:none;fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 #points .out path{display:block}
 #acts{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+/* never over a face, and readable on a white robe */
+#acts.low{align-items:flex-end;padding-bottom:max(5vh,20px);background:radial-gradient(75% 46% at 50% 100%,rgba(24,13,6,.62),rgba(24,13,6,.34) 45%,transparent)}
+#acts.low:empty{background:none}
+#acts.low button{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 26px rgba(240,201,135,.55)}
+@media (orientation:portrait){#acts.low{padding-bottom:max(21vh,150px)}}
 #acts button{pointer-events:auto;min-width:200px;min-height:88px;padding:14px 34px;font-size:calc(var(--fs)*1.25);color:var(--ink);border-bottom:1px solid rgba(240,201,135,.75);text-shadow:0 0 24px rgba(240,201,135,.5);animation:in .6s both}
 @keyframes in{from{opacity:0}}
 #pause{position:fixed;top:calc(8px + var(--st));inset-inline-start:calc(8px + max(var(--sl),var(--sr)));width:48px;height:48px;opacity:0;pointer-events:none;transition:opacity .5s}

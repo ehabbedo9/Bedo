@@ -66,7 +66,7 @@ export class Director {
   // Look at each of several things in any order; each answers when seen.
   async seek(list, { hint } = {}) { const rest = [...list]; if (hint) this.ui.hint(hint); while (rest.length) { const p = await this.tap(rest); rest.splice(rest.findIndex((x) => x.at === p.at), 1); if (hint) this.ui.hint(null); await p.see?.(); } }
   // One large word on a dark screen.
-  async act(label) { let ok = false; this.ui.act(label).then(() => (ok = true)); await this.until(() => ok); this.audio.chime(); }
+  async act(label, o) { let ok = false; this.ui.act(label, o).then(() => (ok = true)); await this.until(() => ok); this.audio.chime(); }
   fade(k, s = 1) { const u = this.stage.film.u.black, a = u.value; return this.tween(s, (x) => (u.value = a + (k - a) * x)); }
   film(key, k, s = 1) { const u = this.stage.film.u[key], a = u.value; return this.tween(s, (x) => (u.value = a + (k - a) * x)); }
 }

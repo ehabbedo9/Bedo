@@ -413,18 +413,18 @@ def grow(p,n,d,L,seg,off,grav,wave=0.,lift=.3,freq=9.,cloth=True,comb=None):
     return np.array(C)
 def card(C,n0,w0,tile,col,taper=.55,vol=.6,root=None,wt=None,flat=0.,twist=.7):
     """C: centre line. The ribbon faces away from the head; its normals are rounded so light rolls over it."""
-    m_=len(C); T=np.gradient(C,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True)+1e-9; O=C-hc; O[:,2]*=np.where(C[:,2]<hc[2],.25,1); O/=np.linalg.norm(O,axis=1,keepdims=True)+1e-9; O=O*(1-flat)+n0*flat; S_=np.cross(T,O); S_/=np.linalg.norm(S_,axis=1,keepdims=True)+1e-9; Nc=np.cross(S_,T); s=np.linspace(0,1,m_); w=w0*(1-taper*s**1.6)*np.minimum(1,.55+s*3); rot=(rng.random()-.5)*twist; S2=S_*math.cos(rot)+Nc*math.sin(rot)
+    m_=len(C); T=np.gradient(C,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True)+1e-9; O=C-hc; O[:,2]*=np.where(C[:,2]<hc[2],.25,1); O/=np.linalg.norm(O,axis=1,keepdims=True)+1e-9; O=O*(1-flat)+n0*flat; S_=np.cross(T,O); S_/=np.linalg.norm(S_,axis=1,keepdims=True)+1e-9; Nc=np.cross(S_,T); s=np.linspace(0,1,m_); w=w0*(1-taper*s**1.6)*np.minimum(1,.25+np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))])/.045 if m_>7 else .55+s*3); rot=(rng.random()-.5)*twist; S2=S_*math.cos(rot)+Nc*math.sin(rot)
     P=np.concatenate([C-S2*w[:,None]/2,C+S2*w[:,None]/2]); N=Nc*(1-vol)+O*vol; N=np.concatenate([N-S_*.18,N+S_*.18]); N/=np.linalg.norm(N,axis=1,keepdims=True); u0,v0,u1,v1=tile; 
     if rng.random()<.5: u0,u1=u1,u0
     U=np.concatenate([np.stack([np.full(m_,u0),v0+(v1-v0)*s],1),np.stack([np.full(m_,u1),v0+(v1-v0)*s],1)]); F=np.array([[i,i+m_,i+m_+1] for i in range(m_-1)]+[[i,i+m_+1,i+1] for i in range(m_-1)]); CARDS.append(dict(P=P,N=N,U=U,F=F,c=np.tile(np.stack([s,np.full(m_,rng.random()),np.full(m_,col)],1),(2,1)),root=root,wt=wt,kind=KIND))
-LONGT=[((i*128+4)/1024,.005,((i+1)*128-4)/1024,.99) for i in range(6)]; CURL=[(772/1024,(i*256+2)/1024,892/1024,(i*256+252)/1024) for i in range(2)]; WISP=[(900/1024,(i*256+2)/1024,1020/1024,(i*256+252)/1024) for i in range(2)]
+LONGT=[((i*128+4)/1024,.005,((i+1)*128-4)/1024,.99) for i in range(6)]; STRAND=[((i*128+8)/1024,.60,((i+1)*128-8)/1024,.99) for i in range(3)]; CURL=[(772/1024,(i*256+2)/1024,892/1024,(i*256+252)/1024) for i in range(2)]; WISP=[(900/1024,(i*256+2)/1024,1020/1024,(i*256+252)/1024) for i in range(2)]
 STY=S.get('hairdo') or ('long' if S.get('hair')=='long01' else 'short'); HAS=not S.get('veil') and not S.get('helmet'); den=S.get('hair_n',1.)
 def tucked(C): # hair stays under the veil
     global VB
     if VB is None: VB=bvh(*[q['o'] for q in pieces if q['part']==1])
     for i,q in enumerate(C):
         d=q-hc; L=np.linalg.norm(d); d=d/L; h=VB.ray_cast(V(hc+d*.05),V(d),.20)
-        if h[0] is not None and h[3]+.05<L+.006: C[i]=hc+d*(h[3]+.05-.006)
+        if h[0] is not None and h[3]+.05<L+.013: C[i]=hc+d*(h[3]+.05-.013)
     return C
 VB=None
 def dohair():
@@ -433,8 +433,9 @@ def dohair():
         end=M_['neck_z']-S.get('hair_len',.1); wave=S.get('wave',.16); part_=S.get('part',.0)
         for layer,(cnt,off,w0,tl,mind) in enumerate(((int(170*den),.006,.034,(0,0,1),.0115),(int(230*den),.014,.026,(0,1,1,2),.0098),(int(190*den),.021,.019,(1,2,3,3),.0105),(int(60*den),.023,.013,(4,5),.016))):
             for p,n,t,w in roots(cnt,SW,mind):
+                if float((SW[t]*w).sum())<.5: continue # lone hairs past the hairline turn into dots
                 sx=1 if p[0]>part_ else -1; up=np.clip((p[2]-hc[2])/.08,0,1); cm=np.array([sx*(.30+.65*up*np.clip(1-abs(p[0]-part_)/.05,0,1)),.80,-.30-.35*(1-up)]); near_part=np.clip(1-abs(p[0]-part_)/.03,0,1); d=norm(cm-n*cm.dot(n)); arc=np.linalg.norm(p[:2]-hc[:2])*0
-                path=max(0,p[2]-end)*1.12+.06*up+max(0,hc[1]+.02-p[1])*.8; L=max(.05,path*(.82+.24*rng.random())); C=grow(p,n,d,L,12 if L>.15 else 7,off*(.8+.45*rng.random())*(1-.45*near_part*up),.2,wave*(.6+.8*rng.random())*(.55 if layer==3 else 1),.22-.12*near_part*up,freq=S.get('freq',1.5)*(.8+.5*rng.random())*L/.3,comb=cm); rr=np.linalg.norm((C[:,:2]-hc[:2])/np.array([.92,1.10]),axis=1); far=(C[:,2]>M_['neck_z']+.01)&(C[:,1]<hc[1]+.06)
+                path=max(0,p[2]-end)*1.12+.06*up+max(0,hc[1]+.02-p[1])*.8; L=max(.05,path*(.82+.24*rng.random())); C=grow(p,n,d,L,12 if L>.15 else 7,off*(.8+.45*rng.random())*(1-.58*up*max(.6,near_part)),.2,wave*(.6+.8*rng.random())*(.55 if layer==3 else 1),.22-.12*near_part*up,freq=S.get('freq',1.5)*(.8+.5*rng.random())*L/.3,comb=cm); rr=np.linalg.norm((C[:,:2]-hc[:2])/np.array([.92,1.10]),axis=1); far=(C[:,2]>M_['neck_z']+.01)&(C[:,1]<hc[1]+.06)
                 if (far&(rr>.112+.004*layer)).any(): continue
                 card(C,n,w0*(.8+.5*rng.random()),LONGT[tl[rng.integers(len(tl))]],[.25,.6,.9,1.][layer],taper=.5,wt='hair',vol=.8,twist=[.1,.2,.35,.6][layer])
     elif HAS:
@@ -444,7 +445,7 @@ def dohair():
                 d=p-crown; d=d+np.array([0,-.02 if p[2]>hc[2]+.03 else 0,-.02]); d=norm(d-n*d.dot(n)+rng.normal(0,.35,3)); d=norm(d-n*d.dot(n)); L=L0*(.75+.5*rng.random())*(1 if p[2]>hc[2]-.03 else .62); C=grow(p,n,d,L,3,off*(.8+.6*rng.random()),.10,S.get('wave',.4)*(.5+rng.random()),.28,freq=1.2,cloth=False); card(C,n,w0*(.8+.5*rng.random()),(CURL if tl=='c' else WISP)[rng.integers(2)],[.3,.7,1.][layer],taper=.35,wt='hair',vol=.8,twist=.4)
     if S.get('veil'): # a little hair at the brow, under the cloth
         for layer,(cnt,off,w0,mind,tl) in enumerate(((190,.002,.030,.0085,(0,1)),(200,.0045,.020,.0075,(0,1,2)),(110,.0062,.010,.009,(3,4)))):
-            for p,n,t,w in roots(cnt,SW*(P0[:,1]<hc[1]+.03),mind):
+            for p,n,t,w in roots(cnt,SW*(P0[:,1]<hc[1]-.025),mind):
                 sx=1 if p[0]>0 else -1; near=np.clip(1-abs(p[0])/.03,0,1); cm=np.array([sx*(.45+.5*near),.62,-.42]); d=norm(cm-n*cm.dot(n)); C=grow(p,n,d,.11*(.8+.4*rng.random()),7,off*(.8+.4*rng.random()),.12,.03,.05+.2*near,cloth=False,comb=cm); C=tucked(C); card(C,n,w0*(.8+.4*rng.random()),LONGT[tl[rng.integers(len(tl))]],[.3,.6,1.][layer],taper=.35,wt='hair',vol=.8,twist=.12)
     BL=S.get('beard_cm',{'jesus':.019,'baptist':.075,'peter':.042,'judas':.020,'andrew':.034,'joseph':.044,'elder':.075,'shepherd':.018,'john':.004}.get(name,.02)) if MALE and name not in('boy','soldier') else 0
     if BL>.008:
@@ -452,10 +453,14 @@ def dohair():
         for layer,(cnt,w0,mind) in enumerate(((int(330*bd_),.0095,.0052),(int(330*bd_),.0070,.0050),(int(150*bd_),.0050,.007))):
             for p,n,t,w in roots(cnt,BM,mind):
                 u,v=(vuv[t]*w[:,None]).sum(0); must=u<.9 and abs(v-.517)<.05; sx=1 if p[0]>0 else -1; den_=float((BM[t]*w).sum()); L=(BL*float(blen(u,v))*(.75+.55*rng.random())*(1.15 if layer==2 else 1)+.006)*(.45+.55*min(1,den_*1.25))
-                if den_<.42 and not must: continue # the thin edge on the cheek is painted on the skin: single tufts there look like dots
+                cheek=not must and u<.930+.012*rng.random()
+                rim=cheek and den_<.93; L*=.62 if rim else 1
+                if den_<((.55 if BL<.03 else .30)+.35*rng.random() if cheek else .42) and not must: continue # the thin edge on the cheek is painted on the skin: single tufts there look like scales
                 if must: d=np.array([sx*(.55+.5*min(1,abs(p[0])/.02)),-.10,-.62]); L=max(.012,min(L,.0165)); g,lf,wv=.10,.25,.10
                 else: chin=np.clip((u-.925)/.02,0,1); d=np.array([sx*.10,-.12*(1-chin),-1.]); g,lf,wv=.16,.10+.22*chin,.45
-                d=norm(d-n*d.dot(n)*.9); C=grow(p,n,d,L,4 if L>.03 else 3,.0015+.0045*[.3,.8,1.3][layer]*rng.random(),g,wv*(.5+rng.random()),lf,freq=1.1+rng.random(),cloth=True); card(C,n,w0*(.8+.5*rng.random())*(.75 if must else 1),(CURL if not must else WISP)[rng.integers(2)],[.3,.7,1.][layer],taper=.30,vol=.85,root=(t,w),wt='face')
+                if cheek: g,lf,wv=(.30,.03,.07) if BL<.03 else (.22,.07,.20) # on the cheek the hair lies flat and runs down to the jaw
+                d=norm(d-n*d.dot(n)*.9); C=grow(p,n,d,L,4 if L>.03 else 3,.0012+.0012*layer*rng.random() if cheek else .0015+.0045*[.3,.8,1.3][layer]*rng.random(),g,wv*(.5+rng.random()),lf,freq=1.1+rng.random(),cloth=True); wd=w0*(.8+.5*rng.random())*(.75 if must else .42 if rim else (.60 if BL<.03 else .95) if cheek else 1); lay=[.3,.7,1.][layer]; tl_=WISP[1] if rim else STRAND[rng.integers(3)] if cheek and BL<.03 else (CURL if not must else WISP)[rng.integers(2)]; card(C,n,wd,tl_,.6 if rim else lay,taper=.12 if cheek else .30,vol=.92 if cheek else .85,root=(t,w),wt='face')
+                if cheek and not rim: j=norm(np.cross(n,[0,0,1.]))*.0042*(1 if rng.random()<.5 else -1)+np.array([0,0,-.003+.006*rng.random()]); card(np.array([out_of(Hb,q+j,.0008) for q in C]),n,wd,STRAND[rng.integers(3)] if BL<.03 else CURL[rng.integers(2)],lay,taper=.12,vol=.92,root=(t,w),wt='face') # a second, narrow tuft fills the gap beside it
         MM_=BM*(vuv[:,0]<.902)*(abs(vuv[:,1]-.517)<.045)
         for p,n,t,w in roots(int(130*bd_),MM_,.0032):
             sx=1 if p[0]>0 else -1; k=min(1,abs(p[0])/.022); d=norm(np.array([sx*(.35+.75*k),-.06,-.80+.25*k])); d=norm(d-n*d.dot(n)*.9); C=grow(p,n,d,(.0095+.008*k)*(.8+.4*rng.random()),3,.0015+.002*rng.random(),.12,.12,.22,freq=1.,cloth=False); card(C,n,.0062*(.8+.5*rng.random()),WISP[1],.55+.4*rng.random(),taper=.3,vol=.75,root=(t,w),wt='face')
@@ -486,7 +491,7 @@ def hairmesh(keep,seg,wide):
             dl={e:np.zeros_like(P) for e in EXP}
             if c['root'] is not None:
                 for e in EXP: dl[e][:]=(D[e][c['root'][0]]*np.array(c['root'][1])[:,None]).sum(0)
-            col=c['c'][s2]; out.append(dict(P=P,N=c['N'][s2],F=F,U=c['U'][s2][F],W=W,C=np.concatenate([col,np.full((len(P),1),1.)],1),D=dl))
+            col=c['c'][s2]; out.append(dict(P=P,N=c['N'][s2],F=F,U=c['U'][s2][F],W=W,C=np.concatenate([col,np.full((len(P),1),.5 if k_=='beard' else .75+.25*min(1,float(np.linalg.norm(np.diff((c['P'][:m_]+c['P'][m_:])/2,axis=0),axis=1).sum())/.6))],1),D=dl)) # the fourth number tells the shader: .5 is a beard, above .75 how long the ribbon is
     # lashes
     P=getco(lash); vt,lt=tris(lash); uv=luv(lash); uv=np.stack([.75+uv[:,0]*.25,.75+uv[:,1]*.25],1); W=np.zeros((len(P),len(BN)),np.float32); W[:,ix('Head')]=1; out.append(dict(P=P,N=getno(lash),F=vt,U=uv[lt],W=W,C=np.tile(np.array([.4,.3,1.,1.]),(len(P),1)),D=delta['Lashes'])); return merge(out)
 # ================================================= skin, eyes, teeth

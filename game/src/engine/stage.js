@@ -76,13 +76,15 @@ export class Stage {
   off(t) { this.pos(t, v).sub(this.cam.getWorldPosition(w)).normalize(); this.cam.getWorldDirection(w); return Math.acos(clamp(v.dot(w), -1, 1)); }
   project(t, out) { this.pos(t, out).project(this.cam); this.pos(t, v); v.applyMatrix4(this.cam.matrixWorldInverse); out.behind = v.z > 0; return out; }
   place() { const e = this.eye, t = this.time, s = e.sway; this.cam.position.copy(e.p); this.cam.position.x += Math.sin(t * 0.53) * 0.008 * s; this.cam.position.y += Math.sin(t * 1.15) * 0.006 * s; const sh = e.shake; this.cam.rotation.set(e.pitch + e.dp + Math.sin(t * 0.71) * 0.004 * s + (Math.sin(t * 31) + Math.sin(t * 47)) * 0.004 * sh, e.yaw + e.dy + Math.sin(t * 0.47) * 0.005 * s + (Math.sin(t * 37) + Math.sin(t * 29)) * 0.004 * sh, Math.sin(t * 0.39) * 0.003 * s + Math.sin(t * 23) * 0.004 * sh, 'YXZ'); }
+  // Single hairs cast their own shadow only on someone close enough for it to be seen.
+  thin(dt) { if ((this.thinT = (this.thinT ?? 0) - dt) > 0) return; this.thinT = 0.3; this.cam.getWorldPosition(w); for (const h of this.people) { const on = this.level.shadow > 512 && (h === this.near?.t || h.root.getWorldPosition(v).distanceTo(w) < 3.4); for (const m of h.meshes) if (m.userData.kind === 'Hair') m.castShadow = on; } }
   update(dt) {
     this.time += dt; const e = this.eye; e.idle += dt;
     if (this.focusOn && e.idle > 1.6) { const a = this.angles(this.focusOn.t), k = Math.min(1, dt * 1.1 * this.focusOn.k * Math.min(1, (e.idle - 1.6) / 1.2)); e.ty += (clamp(wrap(a.yaw - e.yaw), -e.limY, e.limY) - e.ty) * k; e.tp += (clamp(a.pitch - e.pitch, -e.limP, e.limP) - e.tp) * k; }
     let z = 1, f = 3; if (this.near && e.idle > 0.8) { f = this.pos(this.near.t, v).distanceTo(this.cam.getWorldPosition(w)); const tan = Math.tan((this.cam.fov * RAD) / 2) / e.z; z = clamp(0.44 / f / tan, this.near.min, 1); } const z0 = e.z; e.z = damp(e.z, z, z < e.z ? 1.3 : 0.9, dt); if (Math.abs(e.z - z0) > 1e-5) this.lens(); if (this.skyNow) { const u = this.skyNow.u; u.soft.value = clamp((1 - e.z) * 2.4, 0, 1); if (this.near) u.foc.value += (f - u.foc.value) * Math.min(1, dt * 3); }
     { const u = this.film.u, t = this.near?.t ?? this.focusOn?.t; let g = this.wideFocus ?? 6; if (t) g = clamp(this.pos(t, v).distanceTo(this.cam.getWorldPosition(w)), 0.7, 9); u.foc.value = damp(u.foc.value, g, 2.6, dt); u.dofK.value = damp(u.dofK.value, t && e.idle > 0.4 ? this.dofMax ?? 0.85 : 0.35, 1.8, dt); }
     e.dy = damp(e.dy, e.ty, 11, dt); e.dp = damp(e.dp, e.tp, 11, dt);
-    for (const f of this.ticks) f(dt, this.time); for (const h of this.people) h.update(dt); for (const t of this.things) if (t.leaves) t.leaves.userData.time.value = this.time; this.place(); this.rig.updateMatrixWorld(true);
+    for (const f of this.ticks) f(dt, this.time); for (const h of this.people) h.update(dt); this.thin(dt); for (const t of this.things) if (t.leaves) t.leaves.userData.time.value = this.time; this.place(); this.rig.updateMatrixWorld(true);
   }
   render(dt) { const sh = this.sun.shadow; sh.autoUpdate = false; if (this.ema < 21 || (this.odd = !this.odd)) sh.needsUpdate = true; // a phone that falls behind redraws shadows every other frame
     this.film.render(this.scene, this.cam, dt); }

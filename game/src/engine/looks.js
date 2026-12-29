@@ -93,7 +93,7 @@ export function clothMaterial(o, tex, folds) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vRest; varying float vLap; uniform sampler2D linenN; uniform vec3 cRobe, cMantle, cBelt, cMetal, dust; uniform float stripe, band, dustK, wet, wear, bare; float metalK, fold, wl, part; ${NOISE}`)
       .replace('#include <map_fragment>', `
-        part = floor( vColor.g * 4. + .5 ); if ( bare > .5 && part > .5 && part < 1.5 ) discard; vec4 fx = texture2D( normalMap, vNormalMapUv ); metalK = step( 2.5, part ); fold = mix( fx.b, vColor.r, metalK ); vec2 mt = vMapUv * 3.4; float wool = part > .5 && part < 1.5 ? 1. : 0.;
+        part = floor( vColor.g * 4. + .5 ); if ( bare > .5 && part > .5 && part < 1.5 ) discard; if ( bare < .5 && vColor.g - part * .25 > .085 && part < 2.5 && ( part < .5 || part > 1.5 ) ) discard; vec4 fx = texture2D( normalMap, vNormalMapUv ); metalK = step( 2.5, part ); fold = mix( fx.b, vColor.r, metalK ); vec2 mt = vMapUv * 3.4; float wool = part > .5 && part < 1.5 ? 1. : 0.;
         vec2 wv = mt * mix( 6.5, 4.4, wool ); vec3 weave = texture2D( map, wv ).rgb; float slub = texture2D( map, mt * vec2( .9, 1.3 ) + .3 ).g, big = vn( mt * 2.3 ) * .6 + vn( mt * 6.1 ) * .4;
         vec3 base = part < .5 ? cRobe : part < 1.5 ? cMantle : part < 2.5 ? cBelt : cMetal;
         if ( metalK > .5 ) { float by = fract( vRest.y * 17. ); base *= vRest.y < 1.5 ? mix( .3, 1., smoothstep( .02, .14, by ) * smoothstep( 1., .93, by ) ) : 1.; }
@@ -113,5 +113,5 @@ export function clothMaterial(o, tex, folds) {
       .replace('#include <aomap_fragment>', `float ao = fold * fold * .55 + fold * .45; vec3 aoc = pow( vec3( ao ), vec3( .92, 1., 1.06 ) ); reflectedLight.indirectDiffuse *= aoc; reflectedLight.indirectSpecular *= ao; reflectedLight.directDiffuse *= mix( vec3( 1. ), aoc, .5 ); reflectedLight.directSpecular *= mix( .35, 1., ao );
         float fz = pow( 1. - abs( dot( geometryViewDir, normal ) ), 3. ) * ( 1. - metalK ); reflectedLight.indirectDiffuse += fz * .55 * reflectedLight.indirectDiffuse; reflectedLight.directDiffuse += fz * .30 * reflectedLight.directDiffuse;`);
   };
-  m.customProgramCacheKey = () => 'cloth14'; return m;
+  m.customProgramCacheKey = () => 'cloth16'; return m;
 }

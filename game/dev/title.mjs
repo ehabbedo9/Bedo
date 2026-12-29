@@ -1,0 +1,6 @@
+// node dev/title.mjs <out.png> [w] [h] [selector to press first…]   The title screen as a person sees it, then after each press.
+import { createRequire } from 'module'; import { createServer } from 'vite'; const { chromium } = createRequire('/')('playwright');
+const [out, w = 844, h = 390, ...press] = process.argv.slice(2), port = 5300 + Math.floor(Math.random() * 3000), v = await createServer({ server: { port, strictPort: true, hmr: false }, logLevel: 'error', optimizeDeps: { include: ['three'] } }); await v.listen();
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: +w, height: +h }, hasTouch: true }); p.on('pageerror', (e) => console.log('ERR', String(e.stack).slice(0, 400))); p.on('console', (m) => m.type() === 'error' && console.log('ERR', m.text().slice(0, 300)));
+await p.goto(`http://localhost:${port}/`); await p.waitForTimeout(9000); await p.screenshot({ path: out }); let i = 0; for (const q of press) { await p.locator(q).first().tap(); await p.waitForTimeout(1500); await p.screenshot({ path: out.replace('.png', `${++i}.png`) }); }
+await b.close(); await v.close(); process.exit(0);

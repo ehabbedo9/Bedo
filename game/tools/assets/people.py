@@ -198,7 +198,18 @@ def off_skin(o,sel,gap):
     setco(o,P)
 fair(robe); setco(robe,relax(getco(robe),edges(robe),.5,2)); NECK=lambda P:(P[:,2]>M_['neck_z']-.17)&(abs(P[:,0])<.17)
 for g_ in(.010,.008): off_skin(robe,NECK,g_); fair(robe,3)
-off_skin(robe,NECK,.007); Pr=getco(robe); ax=np.abs(ri['flat'][:,0]); arm_=G.sm(M_['shoulder_x']+.0,M_['shoulder_x']+.10,ax)*(ri['flat'][:,1]>M_['shoulder_z']-.2); # measured on the flat pattern, so the whole sleeve goes with the arm
+off_skin(robe,NECK,.007)
+if S.get('armor'): # under the breastplate and the belt the tunic is held against the body
+    P=getco(robe); kd=KDTree(len(P)); [kd.insert(q,i) for i,q in enumerate(R0)]; kd.balance() # the short tunic slid to one side while it fell: one half is taken for both
+    P[:,0]=np.where(R0[:,0]>=-1e-4,np.maximum(P[:,0],R0[:,0]*.62),P[:,0]); P[np.abs(R0[:,0])<=1e-4,0]=0
+    for i in np.nonzero(R0[:,0]<-1e-4)[0]: P[i]=P[kd.find(V(R0[i]*np.array([-1,1,1])))[1]]*np.array([-1,1,1])
+    P=relax(P,edges(robe),.6,30,(np.abs(R0[:,0])<.16)&(P[:,2]<hip+.02)); P=relax(P,edges(robe),.5,6,P[:,2]<hip+.02)
+    BC=getco(coll); T=bvh(coll); fl=ri['flat']; sel=(P[:,2]>hip-.02)&(P[:,2]<M_['shoulder_z']+.02)&(np.abs(fl[:,0])<M_['shoulder_x']+.06)
+    for i in np.nonzero(sel)[0]:
+        z=P[i,2]; sl=BC[(np.abs(BC[:,2]-z)<.03)&(np.abs(BC[:,0])<.09)]; c=np.array([0,sl[:,1].mean() if len(sl) else 0,z]); d=P[i]-c; r=np.linalg.norm(d); h=T.ray_cast(V(c),V(d/max(r,1e-6)),.5)
+        if h[0] is not None and r>h[3]+.012: k=float(np.clip((z-hip+.02)/.08,0,1)); P[i]=c+d/r*(r+(h[3]+.012-r)*k)
+    setco(robe,relax(P,edges(robe),.5,2))
+Pr=getco(robe); ax=np.abs(ri['flat'][:,0]); arm_=G.sm(M_['shoulder_x']+.0,M_['shoulder_x']+.10,ax)*(ri['flat'][:,1]>M_['shoulder_z']-.2); # measured on the flat pattern, so the whole sleeve goes with the arm
 Wt,Wa=follow(Pr,KT),follow(Pr,KA); W=Wt*(1-arm_[:,None])+Wa*arm_[:,None]; Er=edges(robe); W=relax(W,Er,.5,5); low=(Pr[:,2]<hip+.0)&(arm_<.01)
 if LONG: W=relax(W,Er,.6,60,low)
 else: W=relax(W,Er,.6,18,low)
@@ -229,6 +240,10 @@ if 'Mantle' in parts:
             d=(V(p)-h[0]).dot(h[1])
             if d<.006 and d>-.03: Pm[i]+=np.array(h[1])*(.006-d)
     setco(mn,relax(Pm,edges(mn),.35,1)); say('robe pushed under',under(robe,mn)); Pr=getco(robe); Pm=getco(mn); Em=edges(mn); Wt,Wa=follow(Pm,KT),follow(Pm,KA); sd=np.array([KA.find(p)[2]-KT.find(p)[2] for p in Pm]); k=np.clip(.5-sd/.12,0,1)*np.clip((Pm[:,2]-(hip-.1))/.2,0,1); W=Wt*(1-.75*k[:,None])+Wa*.75*k[:,None]; W=relax(W,Em,.6,14); W=relax(W,Em,.6,50,Pm[:,2]<hip+.05); piece(mn,1,W,S.get('t_mantle',3000),robe_y)
+    # the part of the robe that the mantle always covers is marked, so the game can leave it out and it never shows through a fold
+    T=bvh(mn); Nr=getno(robe); cv=np.array([T.ray_cast(V(Pr[i]-Nr[i]*.004),V(Nr[i]),.14)[0] is not None for i in range(len(Pr))],np.float32)*(arm_<.05); Eb=edges(robe)
+    for _ in range(4): c2=cv.copy(); np.minimum.at(c2,Eb[:,0],cv[Eb[:,1]]); np.minimum.at(c2,Eb[:,1],cv[Eb[:,0]]); cv=c2
+    pieces[0]['cov']=cv; say('robe under the mantle',int(cv.sum()),len(cv))
 if 'Veil' in parts:
     fair(ve); Pv=relax(getco(ve),edges(ve),.5,2); setco(ve,Pv); N=getno(ve); up=Pv[:,2]>M_['head_top']-.03
     if N[up,2].mean()<0: ve.data.flip_normals(); ve.data.update()
@@ -281,6 +296,10 @@ if S.get('belt',True):
         if n_.dot(m_-o_)<0: F[i]=f[::-1]; U[i]=U[i][::-1]
     be=G.mesh('Belt',P,F,U); Pb=np.array(P,np.float32); W=np.zeros((len(P),len(BN)),np.float32); W[:,ix('LowerBack')]=.55; W[:,ix('Hips')]=.45; dn=Pb[:,2]<wz-.05; KR=KDTree(len(Pr)); [KR.insert(p,i) for i,p in enumerate(Pr)]; KR.balance(); Wr=pieces[0]['W']; f=np.clip((wz-.04-Pb[:,2])/.1,0,1)[:,None]; W=W*(1-f)+np.array([Wr[KR.find(p)[1]] for p in Pb])*f; piece(be,2,W,0,top_y)
 say('pieces',[(p['o'].name,len(p['o'].data.vertices)) for p in pieces])
+if 'Mantle' in parts:
+    T=bvh(mn)
+    for p in pieces:
+        if p['part']==2: o=p['o']; Pb,Nb=getco(o),getno(o); cv=np.array([T.ray_cast(V(Pb[i]-Nb[i]*.02),V(Nb[i]),.16)[0] is not None for i in range(len(Pb))],np.float32)*(Pb[:,1]>M_['neck_y'] if M_['neck_y']>0 else Pb[:,1]>.0); p['cov']=relax(cv[:,None],edges(o),.5,3)[:,0]*(cv>0); say('belt under the mantle',int(cv.sum()),len(cv))
 if S.get('armor'): exec(open(os.path.dirname(os.path.abspath(G.__file__))+'/armor.py').read())
 occ=bvh(coll,*[p['o'] for p in pieces])
 CREASE={}
@@ -333,7 +352,7 @@ def build(scale,size,lodname):
         z=lP[:,2]; dirt=np.clip((.42-z)/.4,0,1)**1.5*(p['part']!=3)
         # back to the rest pose
         B4=np.sort(W,1)[:,-4][:,None]; W[W<B4]=0; W[W<.01]=0; W/=np.maximum(W.sum(1,keepdims=True),1e-6); M=np.einsum('vb,bij->vij',W,PM); Mi=np.linalg.inv(M); bP=np.einsum('vij,vj->vi',Mi[:,:3,:3],lP)+Mi[:,:3,3]; bN=np.einsum('vji,vj->vi',M[:,:3,:3],nN); bN/=np.linalg.norm(bN,axis=1,keepdims=True)+1e-9
-        aov=np.array([p['ao'][lv[K2.find((*luvs[first[i]],0))[1]]] for i in range(len(lP))]); allm.append(dict(P=bP,N=bN,F=lvt,U=luvs[llt],W=W,C=np.stack([aov,np.full(len(lP),p['part']/4),dirt,np.ones(len(lP))],1))); bpy.data.objects.remove(lo)
+        near_=[lv[K2.find((*luvs[first[i]],0))[1]] for i in range(len(lP))]; aov=p['ao'][near_]; cov=p['cov'][near_]*.11 if 'cov' in p else 0.; allm.append(dict(P=bP,N=bN,F=lvt,U=luvs[llt],W=W,C=np.stack([aov,np.full(len(lP),p['part']/4)+cov,dirt,np.ones(len(lP))],1))); bpy.data.objects.remove(lo)
     # spread colours past the edges of the pattern
     m=(img[...,2]<1)|(abs(img[...,0]-.5)>1e-4); K=m.astype(np.float32); C=img*K[...,None]
     for _ in range(5):
@@ -483,6 +502,7 @@ PB=skin(P0,WB); NB=np.einsum('vij,vj->vi',np.einsum('vb,bij->vij',WB,PM)[:,:3,:3
 for i in np.nonzero(kb)[0]: # skin that cloth covers is left out, so it can never show through when the body bends
     if (DOM[i] in('Head','Neck1') and not (S.get('veil') and SW[i]>.4)) or any(k in DOM[i] for k in('Hand','Finger','Thumb','Foot','Toe')): continue
     h=clo.ray_cast(V(PB[i]-NB[i]*.004),V(NB[i]),.06); hid[i]=0 if h[0] is None else 1
+for _ in range(3): Eb=edges(b); h2=hid.copy(); np.minimum.at(h2,Eb[:,0],hid[Eb[:,1]]); np.minimum.at(h2,Eb[:,1],hid[Eb[:,0]]); hid=np.where(P0[:,2]>M_['neck_z']-.14,h2,hid) # a neckline moves: a little more skin stays under its edge
 kb&=~(relax(hid[:,None],edges(b),.5,2)[:,0]>.80); say('visible skin',int(kb.sum()))
 hairT=None
 if CARDS: q=merge([dict(P=c['P'],F=c['F'],N=c['N']) for c in CARDS if c['kind']!='brow'] or [dict(P=np.zeros((3,3)),F=np.array([[0,1,2]]),N=np.zeros((3,3)))]); hairT=BVHTree.FromPolygons([tuple(p) for p in q['P']],[tuple(map(int,t)) for t in q['F']])

@@ -35,7 +35,7 @@ export class Human {
     this.mixer = new T.AnimationMixer(this.body); this.acts = {}; this.moves = moves;
     this.face = { blink: 0, talk: 0, sorrow: o.sorrow ?? 0, smile: o.smile ?? (gltf.scene.userData.who === 'jesus' ? 0.18 : 0) };
     this.nextBlink = 1 + Math.random() * 4; this.blinkT = -1; this.talking = 0; this.phase = Math.random() * 10;
-    this.look = { at: null, k: 0, want: 0, p: V() }; this.arms = { Left: null, Right: null }; this.lean = 0; this.nod = 0; this.tuck = o.tuck ?? 0.13; this.fix = [];
+    this.look = { at: null, k: 0, want: 0, p: V() }; this.arms = { Left: null, Right: null }; this.lean = 0; this.nod = 0; this.tuck = o.tuck ?? 0.13; this.out = o.out ?? OUT[gltf.scene.userData.who] ?? 0; this.fix = [];
     if (o.scale) this.body.scale.setScalar(o.scale);
     if (o.build !== 0) { for (const k of ['LeftShoulder', 'RightShoulder']) this.bones[k].scale.setScalar(0.9); this.bones.Head.scale.setScalar(1.045); }
     this.play(o.clip ?? 'Clasp', 0, o.at);
@@ -106,6 +106,8 @@ export class Human {
         }
       }
     }
+    // the walks and gestures were recorded with a man of another build: folded hands are held clear of the belly
+    if (this.out && (this.clip === 'Clasp' || this.clip === 'Think')) for (const s of ['Left', 'Right']) if (!this.arms[s] || this.arms[s].w < 0.5) { const p = this.root.worldToLocal(B[s + 'Hand'].getWorldPosition(V())); if (p.z > 0) { p.z += this.out; this.reach(s, { p, w: 1 }); } }
     for (const s of ['Left', 'Right']) { const A = this.arms[s]; if (A) { A.w += (A.want - A.w) * Math.min(1, dt * 3); if (A.w > 0.004) this.reach(s, A); } }
     // face
     const F = this.face; this.nextBlink -= dt; if (this.nextBlink < 0) { this.blinkT = 0; this.nextBlink = 2 + Math.random() * 4.5; }
@@ -131,6 +133,7 @@ export class Human {
 }
 
 // Sub-clips cut from the captures (seconds). Ping-pong clips breathe back and forth without a visible loop point.
+const OUT = { mary: 0.09, mary_young: 0.09, magdalene: 0.09, woman: 0.09, boy: 0.04, soldier: 0.09 };
 const CUTS = { Clasp: ['Idle', 4.8, 8.0], Stand: ['Talk', 0.1, 5.0], Speak: ['Talk', 5.4, 12.0], Think: ['Sit', 3.5, 7.0], Mourn: ['Weep', 0.1, 2.9], KneelDown: ['Kneel', 0, 2.1], KneelHold: ['Kneel', 1.6, 3.5], Rise: ['Kneel', 3.6, 5.6] };
 export const PINGPONG = new Set(['Clasp', 'Stand', 'Think', 'Mourn', 'KneelHold']), ONCE = new Set(['KneelDown', 'Rise']);
 export function mergeMoves(gltfs) {

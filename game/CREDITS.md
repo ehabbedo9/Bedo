@@ -1,7 +1,7 @@
 # Credits and licences
 
 Nothing is copied from a film, a series or another game, and no face is modelled on a real person.
-Everything below may be used commercially, **except where the voices row says to check first**.
+Everything below may be used commercially, with two conditions: **the voices row says to check first**, and **the choir and brass may not be used in an advert**.
 
 | What | Source | Licence |
 |---|---|---|
@@ -10,6 +10,7 @@ Everything below may be used commercially, **except where the voices row says to
 | Walking, kneeling and seated motion | CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217 | free for commercial use |
 | Sky and ground panoramas, light, sand, rock, wood, plaster and linen surfaces, pots and lamps, grass, flowers and shrubs | Poly Haven, polyhaven.com | CC0 |
 | Music: written for this game (`tools/music`) | Instruments: VSCO 2 Community Edition and VCSL, Versilian Studios / Sam Gossner, with Ivy Audio / Simon Dalzell; bigcat cello, Karoryfer Samples, played by Kamila Borowiak | CC0 |
+| The choir, horns, trombones and tuba in that music | Sonatina Symphonic Orchestra by Mattias Westlund, github.com/peastman/sso | Creative Commons Sampling Plus 1.0: commercial use allowed with this credit, **not for advertising** |
 | Voices: **made by AI**, no actor was recorded | ElevenLabs, elevenlabs.io (`tools/voice`) | **ElevenLabs terms, and they depend on the account's plan. See below** |
 | Amiri and Aref Ruqaa typefaces | via Fontsource | SIL OFL 1.1 |
 | three.js | threejs.org | MIT |
@@ -23,3 +24,6 @@ ElevenLabs gives commercial rights to sound made **during a paid subscription**.
 The account that made these voices showed the plan "payg" (pay as you go) on 29 December 2026. Their help pages do not say clearly that this counts as a paid subscription.
 So treat the voices as **not for commercial use** until ElevenLabs confirms it, or make them again on a paid plan with `tools/voice`.
 Source: elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
+
+The choir and brass licence allows the music inside the game, also when the game is sold, but not in an advert for anything. A trailer that promotes the game needs music without them: an earlier recording of this score, made only from CC0 instruments, is in this repository's history (commit 43ac5c3).
+Source: creativecommons.org/licenses/sampling+/1.0

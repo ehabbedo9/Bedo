@@ -54,6 +54,12 @@ export class Audio {
   stone() { if (!this.c) return; this.burst(110, 0.9, 0.5, 2.8, { type: 'lowpass', to: this.world }); this.burst(480, 0.12, 0.4, 2.4, { q: 1.4, to: this.world }); } quake() { if (!this.c) return; const t = this.c.currentTime; for (let i = 0; i < 9; i++) this.burst(rnd(45, 110), 1.1, 0.12, 0.8, { type: 'lowpass', t: t + i * 0.32, to: this.world }); }
   hammer(k = 0.12) { if (!this.c) return; const g = this.tone(210, k, 0.002, 0.22, { slide: 160, to: this.world }); g.connect(this.rev); }
   bread() { if (this.c) for (let i = 0; i < 7; i++) this.burst(rnd(700, 2600), 0.09, 0.003, 0.04, { t: this.c.currentTime + i * rnd(0.02, 0.05), q: 1.5 }); } pour(s = 1.6) { if (!this.c) return; this.burst(1100, 0.12, 0.2, s, { q: 1.2, slide: 1900 }); for (let i = 0; i < s * 9; i++) setTimeout(() => this.drip(0.07), i * 100); }
+  // A cock, some courtyards away: four cries on one breath, rough, falling at the end.
+  rooster() {
+    if (!this.c) return; const c = this.c, t0 = c.currentTime + 0.05, out = c.createGain(), lp = c.createBiquadFilter(); out.gain.value = 0.16; lp.type = 'lowpass'; lp.frequency.value = 2600; out.connect(lp); lp.connect(this.world); lp.connect(this.rev);
+    for (const [at, dur, a, b, e] of [[0, 0.16, 430, 620, 560], [0.22, 0.14, 560, 700, 640], [0.42, 0.24, 620, 860, 800], [0.72, 1.05, 760, 900, 410]]) { const t = t0 + at, g = c.createGain(); g.connect(out); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.035); g.gain.setValueAtTime(0.9, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(a, t); o.frequency.linearRampToValueAtTime(b, t + dur * 0.35); o.frequency.linearRampToValueAtTime(e, t + dur); const r = c.createOscillator(), rg = c.createGain(); r.type = 'square'; r.frequency.value = 62; rg.gain.value = 26; r.connect(rg).connect(o.frequency); for (const [f, q, k] of [[1150, 4, 0.9], [2100, 5, 0.7], [3000, 6, 0.25]]) { const x = c.createBiquadFilter(), y = c.createGain(); x.type = 'bandpass'; x.frequency.value = f; x.Q.value = q; y.gain.value = k; o.connect(x).connect(y).connect(g); } o.start(t); r.start(t); o.stop(t + dur + 0.05); r.stop(t + dur + 0.05); }
+  }
   // ---------- voice ----------
   // Returns the running line, or null when these words were not recorded or the voices are switched off.
   say(text, o) { const h = this.vox.speak(text, o); if (h) this.score.duck(0.5); return h; }

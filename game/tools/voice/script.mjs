@@ -1,7 +1,7 @@
 // The recording script: who speaks, in which voice, with what feeling. One batch is one take; the lines inside it are cut apart afterwards by word times.
 // node tools/voice/script.mjs          prints the takes and what they cost (one credit a character)
 // A line is written as shown on screen. `say` changes only the spelling sent to the voice, so that a word is read right.
-export const VOICES = { jesus: 'gVuTJKaZArNbrgGfcWvg', john: 'QRq5hPRAKf5ZhSlTBH6r', shepherd: '9FHjCdVXgA4tYxIYHTcZ', pilgrim: 'pD9Ai01o95zAKpM5cvA9', blind: 'ZCXYdzd5Evtsll2EdoCi', peter: 'fw7cr3U7H7Q0wGpoCmjW', mary: 'AHbaqQt1RVWdzjGu18Q4', heaven: 'TL2AdQgi37ZHBi9kafrE', strong: 'erFJevGCT0rMZPhBbaep', young: 't4n4r9LO2NYMx9jakNvK' };
+export const VOICES = { jesus: 'gVuTJKaZArNbrgGfcWvg', john: 'QRq5hPRAKf5ZhSlTBH6r', shepherd: '9FHjCdVXgA4tYxIYHTcZ', pilgrim: 'pD9Ai01o95zAKpM5cvA9', blind: 'ZCXYdzd5Evtsll2EdoCi', peter: 'fw7cr3U7H7Q0wGpoCmjW', mary: 'AHbaqQt1RVWdzjGu18Q4', heaven: 'TL2AdQgi37ZHBi9kafrE', strong: 'erFJevGCT0rMZPhBbaep', maid: 'XqBsupHsDWDlQoYIcsuE', young: 't4n4r9LO2NYMx9jakNvK' };
 // Everyday words that need no marks at all.
 const PLAIN = /(?<=^|\s|[وفلب])(هُوَ|هَ?ذا|هَ?ذِهِ|الَّذي|هَ?كَذا|أنتَ|لَ?كُم|لَ?هُم|عَ?لى|إلى|أنا|لأنَّهُم|لأنَّهُ|لأنَّ|أنَّ|إنَّ|إنَّهُم|إنَّكَ|كُنتَ|مُضجَعًا|أيضًا|مَريَمُ?|لِلَّذينَ|لَم|قَد|هُوَذا|اللهِ)(?=\s|$|[،.!؟:])/g;
 const V = '[\u064B-\u0650]', vowel = /[\u064B-\u0651]/;
@@ -74,10 +74,15 @@ export const BATCHES = [
   ['y1', 'young', [
     ['هل عددتَ الغنم؟'], ['لِنَذْهَبِ الْآنَ إِلَى بَيْتِ لَحْمٍ وَنَنْظُرْ هَذَا الْأَمْرَ الْوَاقِعَ الَّذِي أَعْلَمَنَا بِهِ الرَّبُّ', '[excited]'], ['السفينة تمتلئ! لن تحتمل طويلًا!', '[shouting]'], ['اسكت! لا تزعج المعلّم!'], ['ثِقْ! قُمْ! هُوَذَا يُنَادِيكَ', '[happy]'], ['هَلْ أَنَا هُوَ يَارَبُّ؟'],
   ]],
+  // the courtyard, and the last words
+  ['t2', 'peter', [['لَسْتُ أَعْرِفُهُ يَا امْرَأَةُ!'], ['لَسْتُ أَعْرِفُ الرَّجُلَ!', '[angry]'], ['لم يكن في عينيه عتاب. ليته عاتبني.', '[crying]']]],
+  ['w1', 'maid', [['وَأَنْتَ كُنْتَ مَعَ يَسُوعَ الْجَلِيلِيِّ!']]],
+  ['o2', 'strong', [['حَقًّا أَنْتَ أَيْضًا مِنْهُمْ', '', '!']]],
+  ['n3', 'john', [['فَالْتَفَتَ الرَّبُّ وَنَظَرَ إِلَى بُطْرُسَ'], ['والآن… أنتَ الشاهد.']]],
 ];
 // Inside a word an unmarked consonant is read with a short a, so that mark is spent only where another reading is likely.
 const KEEP = /حمَل|يتَعَز|تغَد|يُدعَون|يرَوا|تعبُرَ|سمعانُ|فسَكَنَ|ستَفهَم|ضَعتَه|رأيتَه/, spare = (t) => t.split(/(\s+)/).map((w) => (KEEP.test(w) ? w : w.replace(/(?<!\u0651)\u064E(?=[\u0621-\u064A])/g, '').replace(/\u0651\u064E(?=[\u0621-\u064A])/g, '\u0651'))).join('');
-export const text = (items) => items.map(([t, tag]) => (tag ? tag + ' ' : '') + spare(light(t)).replace(/[^.!؟…،:]$/, '$&.')).join('\n');
+export const text = (items) => items.map(([t, tag, end = '.']) => (tag ? tag + ' ' : '') + spare(light(t))+ (/[.!؟…،:]$/.test(t) ? '' : end)).join('\n');
 if (process.argv[1]?.endsWith('script.mjs')) {
   const { lines } = await import('./lines.mjs'); const have = new Set(BATCHES.flatMap((b) => b[2].map((x) => x[0]))), used = new Set(lines().map((l) => l.text)); let sum = 0;
   for (const [id, v, items] of BATCHES) { const s = text(items); sum += s.length; console.log(`== ${id} ${v} ${s.length}\n${process.argv[2] ? s : ''}`); } console.log('total', sum, 'credits');

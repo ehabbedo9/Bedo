@@ -1,0 +1,11 @@
+# Where the eye rests in each picture (f), what can be touched (marks), and how a shot likes to be seen. Measured by eye in the finished pictures: x to the right, y down, 0 to 1.
+# up: on tall phones the picture sits this much above the middle. par: how strongly depth opens when looking around. look: light and colour for this picture only.
+from shots import SHOTS
+POINTS = {n: {} for n in SHOTS}
+def at(n, f=None, *marks, **o):
+    p = POINTS[n]
+    if f: p['f'] = list(f)
+    if marks: p['marks'] = [list(m) for m in marks]
+    p.update(o)
+at('1b', None, (.3, .5), (.7, .5)); at('1g', None, (.4, .5), (.7, .4), (.5, .7)); at('2c', None, (.8, .4)); at('3a', None, (.2, .6), (.85, .5)); at('4a', None, (.2, .6), (.4, .7), (.6, .75), (.8, .6))
+at('5a', None, (.8, .12), (.15, .6)); at('6b', None, (.65, .4), (.2, .4)); at('7g', None, (.6, .4)); at('9a', None, (.25, .55), (.5, .55))

@@ -1,0 +1,123 @@
+# Every picture of the film: name -> (who is in it, what is seen, seed). People are given by their reference face, so they stay themselves.
+# The camera is always the eyes of the one who was there.
+STYLE = " Plain draped robes and mantles of first-century Judea and Galilee in smooth woven linen cloth, real skin texture with pores, natural light only, clear air, 65mm film, 40mm lens, natural colour, soft contrast, shallow depth of field, photorealistic cinematic film still."
+NIGHT = " Deep blue night, only firelight on the faces, dark but readable."
+DUSK = " Dusk after sunset, violet-blue sky, warm light of a small fire on the face."
+RIVER = " The Jordan river in early morning, green-brown water, reeds and tamarisk trees, pale limestone hills, low warm sun."
+STORM = " Wooden fishing boat on the Sea of Galilee in a violent night storm, driving rain, huge dark waves, one oil lantern, cold blue-grey light."
+HILL = " Grassy hillside with wild flowers above the Sea of Galilee, late golden afternoon."
+ROOM = " Upper room in Jerusalem at night, plastered stone walls, small shallow clay oil lamps with tiny flames standing on the table and in wall niches, warm low light, deep shadows."
+GARDEN = " Olive grove of Gethsemane at night under a full moon, ancient twisted trunks, blue moonlight, thin ground mist."
+CROSS = " Bare rocky hill outside Jerusalem, heavy dark storm clouds, dim grey light, solemn, dignified and restrained."
+DAWN = " Garden outside Jerusalem at the first light of dawn, limestone rock, fig and almond trees, dew, wild flowers."
+LAKE = " Shore of the Sea of Galilee at dawn, still water like glass, thin mist, a wooden fishing boat and nets, pebbles."
+# What each of them wears, so that nothing modern slips in with the reference face.
+LINEN = "a plain light undyed linen tunic with long loose sleeves"
+WEAR = {
+ 'jesus': "a long undyed linen tunic with long loose sleeves and a dark red draped mantle over one shoulder", 'peter': "an olive-brown woven tunic with sleeves and a rough cloak", 'john': "a sand-coloured linen tunic with sleeves", 'judas': "a dark brown linen tunic and a dark cloak thrown over the shoulders",
+ 'andrew': "an ochre linen tunic and a grey cloth wound loosely around the head", 'elder': "a sheepskin cloak and a long cloth wound loosely around the head", 'shepherd': "a brown draped cloak and a long cloth wound loosely around the head", 'joseph': "a brown tunic and a striped draped mantle", 'mary': "a blue linen veil over her hair and a plain tunic",
+ 'mary_old': "a dark blue veil over her hair", 'magdalene': "a madder-red veil", 'john_old': "a dark blue-grey shawl over his head and shoulders", 'baptist': "a rough camel-hair garment with a leather belt", 'centurion': "Roman scale armour and a dark red cloak",
+}
+RISEN = {'9d', '9e', '9f', 'aa', 'ac', 'ad', 'ae'} # after the resurrection: light linen only
+def wear(name, who): return ''.join(f" The {'woman' if x in ('mary', 'mary_old', 'magdalene') else 'man'} from image {k + 1} wears {LINEN if x == 'jesus' and name in RISEN else WEAR[x]}." for k, x in enumerate(who))
+SHOTS = {
+ # --- the old man who tells it
+ 'f1': (['john_old'], "The old man from image 1 sits by a small driftwood fire on a hill above the sea, medium close-up, wrapped in his dark blue-grey shawl, wrinkled hands folded on a walking stick, turned to the camera as if to a grandchild, gentle and tired, looking at us." + DUSK, 3),
+ 'f2': (['john_old'], "Close-up of the old man from image 1 by the fire, his eyes closed, face lifted a little, remembering, a tear on his cheek, faint smile." + DUSK, 4),
+ 'f3': (['john_old'], "Close-up of the old man from image 1 deep in the night, the fire has burned low to red embers, stars in the sky behind him, he looks at the camera and speaks quietly." + NIGHT, 5),
+ 'f4': (['john_old'], "The old man from image 1 sits on the hill above the sea at the very first light of morning, the fire is only ash and a thread of smoke, pale pink horizon behind him, he looks at the camera with wet shining eyes and great peace, holding out a small lit clay oil lamp towards us in both hands.", 6),
+ 'f5': ([], "A cold fireplace of ash on a hill above the sea at sunrise, an old man's dark blue-grey shawl folded on a flat stone beside a wooden walking stick, a small clay oil lamp still burning next to them, golden light on the grass, nobody there.", 7),
+ # --- 1 the night of the shepherds, seen by the youngest of them
+ '1a': (['elder','shepherd'], "The old shepherd from image 1 sits on the left and the shepherd from image 2 sits on the right of a small campfire in an open field, both wrapped in heavy cloaks and sheepskins, warming their hands, sheep lying in the dark behind them, low hills and a sky full of stars." + NIGHT, 11),
+ '1b': ([], "A flock of sheep lying and standing in a dark field at night, moonlight along their wool, one lamb looking at the camera, stars above low Judean hills." + NIGHT, 12),
+ '1c': (['elder','shepherd'], "The old shepherd from image 1 and the shepherd from image 2 asleep on both sides of a dying campfire, only red embers, heads bowed under their cloaks, sheep in the dark, a sky full of stars, one star much brighter low over the hills." + NIGHT, 13),
+ '1d': (['elder','shepherd'], "Night field near Bethlehem flooded by a soft golden radiance coming from high above, the clouds glowing like the inside of a shell; in the foreground from behind and to the side the old shepherd from image 1 and the shepherd from image 2 have fallen to their knees, faces lifted, amazed, golden light on their faces, sheep lifting their heads, dark hills on the horizon. The source of the light is not visible.", 14),
+ '1e': ([], "Looking up into a vast night sky over dark hills, thousands upon thousands of tiny warm golden lights like a river of candles rising through soft glowing clouds from horizon to zenith, immense, silent, majestic.", 15),
+ '1f': (['shepherd'], "Close-up of the shepherd from image 1 by the fire at night, breathless, eyes wide and wet with joy, speaking to us." + NIGHT, 16),
+ '1g': (['mary','joseph'], "Inside a small limestone cave stable at night lit by one clay oil lamp: the young woman from image 1 kneels in the straw beside a stone manger where a newborn wrapped in linen bands sleeps, the man from image 2 stands behind her holding a staff, an ox and a donkey in the shadow, straw, warm low light, deep shadows, intimate, painterly.", 17),
+ '1h': (['mary'], "Close-up of the young woman from image 1 in a dim cave stable at night, warm light of an oil lamp from below left, looking down with infinite tenderness, faint exhausted smile, straw behind her.", 18),
+ '1i': (['joseph'], "Close-up of the man from image 1 in a dim cave stable at night, tired, eyes wet, leaning on a wooden staff, warm oil lamp light, looking down.", 19),
+ '1j': (['mary'], "Close view into a stone manger filled with straw: a real newborn baby wrapped in linen bands asleep, tiny hand holding the finger of the young woman from image 1 whose face is soft in the background, warm oil lamp light, dark cave.", 20),
+ '1k': (['mary'], "The young woman from image 1 sits in the straw of the cave stable holding her sleeping newborn wrapped in linen against her chest, she looks up into the camera with a quiet grateful smile, warm oil lamp light, deep shadows.", 21),
+ # --- 2 the river, seen by someone in the crowd
+ '2a': (['baptist'], "The man from image 1 stands waist-deep in the river in the middle distance, arms raised, calling out, men with beards and women in veils, all in long robes, standing on both banks among the reeds listening." + RIVER, 31),
+ '2b': (['baptist'], "Medium close-up of the man from image 1 standing waist-deep in the river, wet, calling out with great force." + RIVER, 32),
+ '2c': (['baptist'], "Medium close-up of the man from image 1 waist-deep in the river, suddenly silent, lips parted, staring past the camera at someone behind us, overwhelmed." + RIVER, 33),
+ '2d': (['jesus'], "The man from image 1 comes walking down a path through tall reeds to the river bank, alone, calm, low morning sun behind him, people turning to look at him." + RIVER, 34),
+ '2e': (['baptist','jesus'], "The man from image 1 on the left and the man from image 2 on the right stand waist-deep in the river facing each other, close, profile view, the man from image 1 humble and shaken." + RIVER, 35),
+ '2f': (['jesus'], "Close-up of the man from image 1 standing in the river, speaking gently, water light moving on his face, linen tunic wet." + RIVER, 36),
+ '2g': (['baptist','jesus'], "The man from image 1 lowers the man from image 2 backwards into the river with one arm behind his shoulders, eyes of the man from image 2 closed, water closing over his chest, rings spreading on the water." + RIVER, 37),
+ '2h': (['jesus'], "Close-up of the man from image 1 rising out of the river, eyes closed, face lifted to the sky, soaked hair and beard, drops of water caught in the morning sun." + RIVER, 38),
+ '2i': ([], "Looking up at a morning sky over the river valley, the clouds parting softly, deep blue between warm lit clouds, a single white dove with open wings gliding down towards the camera.", 39),
+ '2j': (['jesus'], "Close-up of the man from image 1, soaked hair and wet linen tunic, on the river bank, he has stopped in front of us and looks straight into the camera as if he knows our name, very gentle." + RIVER, 40),
+ # --- 3 the storm, seen from the boat
+ '3a': (['peter'], "The man from image 1 soaked, hauling on a rope with all his strength, shouting over the wind, a wall of water behind him." + STORM, 41),
+ '3b': (['andrew'], "The man from image 1 soaked, bailing water out of the flooded boat with a wooden bucket, a wave breaking over the side." + STORM, 42),
+ '3c': (['jesus'], "In the stern of the boat the man from image 1 lies fast asleep on a coarse cushion under his dark red mantle, face completely peaceful, lantern light on his face, rain, dark waves behind." + STORM, 43),
+ '3d': (['jesus'], "The man from image 1 stands in the stern of the boat, hair and mantle whipped by the wind, one hand stretched out over the sea, looking at the waves with calm authority." + STORM, 44),
+ '3e': (['jesus'], "The man from image 1 stands in the same wooden boat, wet hair, looking at us with a quiet question in his eyes. The sea around is perfectly flat like a mirror, the storm clouds have opened, last golden light of sunset on the horizon.", 45),
+ '3f': (['peter','andrew'], "The man from image 1 and the man from image 2, soaked, sitting in a wooden fishing boat, staring in awe at someone, flat calm sea like a mirror behind them, golden light of sunset.", 46),
+ '3g': ([], "The Sea of Galilee perfectly still after a storm, a mirror of golden and violet clouds to the horizon, seen from the bow of a small wooden fishing boat, a wet rope on the wood.", 47),
+ # --- 4 the hill
+ '4a': (['jesus'], "The man from image 1 sits on a low rock on the hillside teaching, thirty people in long robes, veils and head cloths sit in the grass around him, men, women, old people, children, the lake far below." + HILL, 51),
+ '4b': (['jesus'], "Medium close-up of the man from image 1 sitting on a rock on the hillside, speaking with open hands, kind and serious." + HILL, 52),
+ '4c': ([], "Close-up portrait of a very poor old Galilean man sitting in the grass in a patched single garment, both hands on a rough staff, deeply lined face, listening with hope in his eyes." + HILL, 53),
+ '4d': ([], "Close-up portrait of a Galilean widow of forty in a black veil sitting in the grass, silent tears on her cheeks, looking up as if someone had just said her name." + HILL, 54),
+ '4e': ([], "A small Galilean boy of six with dark curls in a simple brown tunic sits cross-legged in the grass in the front row, chin on his fists, big brown eyes, half smile." + HILL, 55),
+ '4f': ([], "Two adult Galilean brothers with dark beards standing back to back in the crowd, arms folded, faces hard, each refusing to look at the other." + HILL, 56),
+ '4g': ([], "Two adult Galilean brothers with dark beards embracing each other in the crowd, one with his eyes shut and crying." + HILL, 57),
+ '4h': (['jesus'], "The man from image 1 sits on a rock and laughs from the heart together with a small boy of six with dark curls who stands beside him and shows him a wild flower." + HILL, 58),
+ '4i': (['jesus'], "The man from image 1 stands on the hillside at sunset looking straight at us, medium close-up, deep orange sky, wind in his hair, people sitting in the grass behind him with small lamps being lit.", 59),
+ # --- 5 the blind man of Jericho
+ '5a': (['jesus'], "Close-up from slightly below, as if we were kneeling: the face of the man from image 1 bends down towards us, bright blue sky behind him, a tender smile, moist shining eyes looking straight at us, dry hair, warm sunlight on his cheek, a few people of the crowd softly out of focus behind his shoulders.", 61),
+ '5b': ([], "Looking straight up into an enormous deep blue sky with a few white birds flying, the top of a palm tree at the edge, dazzling and wide.", 62),
+ '5c': ([], "A laughing Judean boy of eight with missing front teeth on a dusty road, crowd of people behind him softly out of focus, palm trees of Jericho, bright midday sun.", 63),
+ '5d': (['jesus'], "Seen from behind: the man from image 1 walks away along a dusty road between palm trees and golden grass, dark red mantle over his linen tunic, a small crowd walking with him, long afternoon light, he has turned his head back over his shoulder to look at us.", 64),
+ # --- 6 the upper room, seen by Peter
+ '6a': (['jesus'], "Seen from above as we sit: the man from image 1 kneels on the floor before us, a towel tied around his waist, washing our feet in a wide clay basin, he looks up at us." + ROOM, 71),
+ '6b': (['jesus','john'], "A long low wooden table with bread, clay bowls and cups; in the middle sits the man from image 1, next to him the young man from image 2, along both sides of the table ten other Judean men with long dark hair and full beards in long robes and head cloths, all turned towards him, flat round breads." + ROOM, 72),
+ '6c': (['jesus'], "Close-up of the man from image 1 at the table in lamplight, deep sorrow in his eyes, speaking quietly." + ROOM, 73),
+ '6d': (['john'], "Close-up of the young man from image 1 at the table, shocked, hand on his chest, asking." + ROOM, 74),
+ '6e': (['judas'], "Close-up of the man from image 1 at the table, staring down at his clay bowl, jaw tight, not looking at anyone, half his face in shadow." + ROOM, 75),
+ '6f': ([], "An empty place at a low wooden table, a clay bowl with a piece of bread left in it, a fallen cushion, an open door behind it showing the black night." + ROOM, 76),
+ '6g': (['jesus'], "The man from image 1 at the table lifts a round flat loaf of bread in both hands, eyes raised to heaven in prayer." + ROOM, 77),
+ '6h': (['jesus'], "The man from image 1 leans across the table and holds out a piece of broken flat bread to us, his hand near the camera, looking into our eyes." + ROOM, 78),
+ '6i': (['jesus'], "The man from image 1 at the table holds a simple clay cup in both hands before his chest, looking at us, solemn and loving." + ROOM, 79),
+ '6j': (['jesus'], "Close-up of the man from image 1 in lamplight, a tear on his cheek, smiling a little, looking at us as one looks at friends for the last time." + ROOM, 80),
+ # --- 7 the garden and the courtyard, seen by Peter
+ '7a': (['jesus'], "The man from image 1 kneels alone at a large flat rock some steps away, seen from the side, hands clasped on the stone, head bowed." + GARDEN, 81),
+ '7b': (['jesus'], "Seen from the ground as if we had just woken: the man from image 1 stands over us and looks down, pale moonlit face wet with sweat, deep sorrow, no anger." + GARDEN, 82),
+ '7c': (['jesus'], "Close-up of the man from image 1 kneeling at the rock, moonlight on his face lifted to the sky, tears, lips parted in prayer." + GARDEN, 83),
+ '7d': ([], "Burning torches coming between the black olive trunks at night, dark figures of temple guards with clubs and lanterns, smoke, menace, seen from the ground.", 84),
+ '7e': (['judas'], "Close-up of the man from image 1 stepping into torchlight between olive trees at night, face torn, eyes fixed on someone beside us.", 85),
+ '7f': ([], "The large flat rock among the olive trees in moonlight, nobody there, a dark red mantle left lying on the ground." + GARDEN, 86),
+ '7g': ([], "Night courtyard of a stone house in Jerusalem, a charcoal fire in an iron brazier in the middle, servants and guards in long robes and head cloths standing around it warming their hands, one young servant woman turning to look straight at us with suspicion, orange firelight, cold blue darkness beyond the arches.", 87),
+ '7h': ([], "Close-up of a young Judean servant woman in firelight at night pointing at us, narrowed eyes, speaking, stone arches in the dark behind her.", 88),
+ '7i': ([], "Close-up of a stern temple guard of forty with a black beard in firelight at night, leaning towards us, certain he knows us, stone courtyard behind.", 89),
+ '7j': (['jesus'], "Across a dark stone courtyard between two guards the man from image 1, hands bound in front of him, has turned his head and looks straight at us over his shoulder, firelight on his face, no reproach, only love and sorrow. First grey light of dawn above the wall.", 90),
+ '7k': ([], "Looking down at our own two hands: the rough strong hands of a middle-aged fisherman, open and trembling, wet with tears, olive-brown sleeves, stone pavement below, first grey light of dawn.", 91),
+ # --- 8 the cross, seen by John
+ '8a': ([], "Seen from far below on the slope: three wooden crosses on the bare hilltop, small dark silhouettes against a huge stormy sky, a few people standing at the foot." + CROSS, 101),
+ '8b': (['jesus'], "Close-up of the face of the man from image 1 only, head and one shoulder, against rough dark wood and a stormy sky, exhausted, hair wet, looking down at us with forgiveness." + CROSS, 102),
+ '8c': (['mary_old'], "Close-up of the woman from image 1 standing in the wind, looking up, silent tears, one hand holding the edge of her veil." + CROSS, 103),
+ '8d': (['mary_old'], "Close-up of the woman from image 1 turning to us, eyes full of tears, reaching out her hand to hold ours." + CROSS, 104),
+ '8e': ([], "The bare hill with three wooden crosses far away under a black midday sky, almost night, one thin strip of cold light on the horizon." + CROSS, 105),
+ '8f': (['centurion'], "Close-up of the man from image 1 standing in the wind and rain, helmet under his arm, looking up, shaken, eyes wet." + CROSS, 106),
+ '8g': ([], "Three empty wooden crosses on the hill at dusk after the storm, a ladder leaning on the middle one, a long white linen cloth moving in the wind, violet sky, nobody there.", 107),
+ '8h': (['mary_old'], "The woman from image 1 sits at the foot of a rock at dusk holding a piece of folded linen against her cheek, eyes closed, as she once held a child, violet light.", 108),
+ # --- 9 the garden tomb, seen by Mary Magdalene
+ '9a': ([], "A tomb cut in a limestone rock face before sunrise, the great round stone rolled aside, the low doorway open and black, wild flowers and grass, blue half-light, nobody there." + DAWN, 111),
+ '9b': ([], "Inside a rock-cut tomb, a stone bench, empty white linen cloths lying folded on it, a soft first light falling through the low doorway.", 112),
+ '9c': ([], "Inside a rock-cut tomb two serene young men in plain white linen sit at the two ends of a stone bench where empty linen cloths lie folded, a soft warm glow on the stone around them, faces kind, looking at us.", 113),
+ '9d': (['jesus'], "A man stands in a garden some steps away against the rising sun, seen as if through tears, his face in shadow and out of focus, plain light linen clothes, almond trees." + DAWN, 114),
+ '9e': (['jesus'], "Close-up of the man from image 1 in plain light linen, alive, first golden sun on his face, looking at us with the warmest smile, eyes shining." + DAWN, 115),
+ '9f': (['jesus'], "The man from image 1 in plain light linen stands in the garden among wild flowers, both open hands held out a little towards us, golden sunrise, smiling." + DAWN, 116),
+ # --- 10 the shore, seen by Peter
+ 'aa': (['jesus','john'], "The man from image 1 in light linen crouches by a small charcoal fire on the shore turning fish and flat bread on the embers, the young man from image 2 and another fisherman sit near him." + LAKE, 121),
+ 'ab': ([], "Close view of a small charcoal fire between stones on a pebble beach at dawn, three fish and round flat bread on the embers, thin smoke, the still lake behind." + LAKE, 122),
+ 'ac': (['jesus'], "Close-up of the man from image 1 in light linen sitting on the shore facing us, elbows on his knees, asking something very quietly, his eyes searching ours." + LAKE, 123),
+ 'ad': (['jesus'], "Close-up of the man from image 1 in light linen on the shore, first sunlight on his face, smiling with joy, his hand reaching out to our shoulder." + LAKE, 124),
+ 'ae': (['jesus'], "The man from image 1 in light linen stands on the shore, full golden sunrise over the lake behind him, hair moving in the wind, open hands, looking at us with love." + LAKE, 125),
+ # --- the first screen
+ 't': (['jesus'], "Seen from behind at a distance: a man with shoulder-length dark hair in a linen tunic and dark red mantle walks alone through tall golden grass towards the Sea of Galilee at sunrise, wide open sky, mist on the water.", 131),
+}

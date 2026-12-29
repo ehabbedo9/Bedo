@@ -19,6 +19,7 @@
 
 **Next, in order of value**
 
+1. Film the other shots. One is done (`4b`, Jesus speaking on the hill). The list and its order are in `tools/pictures/films.py`.
 1. Play it on a real mid-range Android phone: frame rate, heat, loudness.
 2. Have a person listen to the whole game. Music and voices were only measured.
 3. Try the camera blink with real people, with and without glasses.

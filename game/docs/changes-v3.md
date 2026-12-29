@@ -1,0 +1,146 @@
+# Files of version 3, against version 2 (commit 1c8b63f)
+
+Paths are inside `game/`. The people, places and moves drawn in 3D were taken out, and full-screen pictures with depth took their place.
+
+## Changed (57)
+
+- `CREDITS.md`
+- `artifacts/final-evidence.md`
+- `artifacts/game-progress.md`
+- `dev/look.mjs`
+- `dev/play.mjs`
+- `dev/touch.mjs`
+- `docs/compare/`: 9 files
+- `docs/prompt.md`
+- `index.html`
+- `public/assets/music/`: 19 files
+- `public/assets/voice/`: 1 files
+- `src/engine/audio.js`
+- `src/engine/director.js`
+- `src/engine/score.js`
+- `src/engine/ui.js`
+- `src/main.js`
+- `src/scenes/lib.js`
+- `src/scenes/s0.js`
+- `src/scenes/s1.js`
+- `src/scenes/s10.js`
+- `src/scenes/s2.js`
+- `src/scenes/s3.js`
+- `src/scenes/s4.js`
+- `src/scenes/s5.js`
+- `src/scenes/s6.js`
+- `src/scenes/s7.js`
+- `src/scenes/s8.js`
+- `src/scenes/s9.js`
+- `src/scenes/title.js`
+- `src/style.css`
+- `tools/voice/script.mjs`
+
+## New (228)
+
+- `artifacts/final/`: 10 files
+- `dev/clip.mjs`
+- `docs/changes-v3.md`
+- `public/assets/music/`: 3 files
+- `public/assets/shots/`: 176 files
+- `public/assets/voice/`: 4 files
+- `src/engine/screen.js`
+- `tools/music/cuts.py`
+- `tools/pictures/clips.py`
+- `tools/pictures/faces/`: 18 files
+- `tools/pictures/film.py`
+- `tools/pictures/films.py`
+- `tools/pictures/jobs.py`
+- `tools/pictures/motion.py`
+- `tools/pictures/motion_text.py`
+- `tools/pictures/pack.py`
+- `tools/pictures/paint.py`
+- `tools/pictures/people.py`
+- `tools/pictures/points.py`
+- `tools/pictures/shots.py`
+- `tools/pictures/text.py`
+- `tools/pictures/tobf.py`
+
+## Removed (184)
+
+- `artifacts/evidence.json`
+- `artifacts/final/`: 14 files
+- `dev/clips.mjs`
+- `dev/mem.mjs`
+- `dev/people.html`
+- `dev/people.js`
+- `dev/sets.html`
+- `dev/sets.js`
+- `dev/shot.mjs`
+- `public/assets/mem/1.webp`
+- `public/assets/mem/2.webp`
+- `public/assets/mem/3.webp`
+- `public/assets/mem/4.webp`
+- `public/assets/mem/5.webp`
+- `public/assets/mem/6.webp`
+- `public/assets/mem/7.webp`
+- `public/assets/mem/8.webp`
+- `public/assets/mem/9.webp`
+- `public/assets/people/`: 26 files
+- `public/assets/sets/`: 34 files
+- `public/assets/skin/mf.webp`
+- `public/assets/skin/mf_n.webp`
+- `public/assets/skin/mm.webp`
+- `public/assets/skin/mm_n.webp`
+- `public/assets/skin/om.webp`
+- `public/assets/skin/om_n.webp`
+- `public/assets/skin/yf.webp`
+- `public/assets/skin/yf_n.webp`
+- `public/assets/skin/ym.webp`
+- `public/assets/skin/ym2.webp`
+- `public/assets/skin/ym2_n.webp`
+- `public/assets/skin/ym_n.webp`
+- `public/assets/sky/klippad_dawn_2.hdr`
+- `public/assets/sky/klippad_dawn_2.json`
+- `public/assets/sky/klippad_dawn_2.webp`
+- `public/assets/sky/klippad_dawn_2_lo.webp`
+- `public/assets/sky/klippad_sunrise_2.hdr`
+- `public/assets/sky/klippad_sunrise_2.json`
+- `public/assets/sky/klippad_sunrise_2.webp`
+- `public/assets/sky/klippad_sunrise_2_lo.webp`
+- `public/assets/sky/lakeside_sunrise.hdr`
+- `public/assets/sky/lakeside_sunrise.json`
+- `public/assets/sky/lakeside_sunrise.webp`
+- `public/assets/sky/lakeside_sunrise_lo.webp`
+- `public/assets/sky/overcast_soil_puresky.hdr`
+- `public/assets/sky/overcast_soil_puresky.json`
+- `public/assets/sky/overcast_soil_puresky.webp`
+- `public/assets/sky/overcast_soil_puresky_lo.webp`
+- `public/assets/sky/qwantani_dusk_2.hdr`
+- `public/assets/sky/qwantani_dusk_2.json`
+- `public/assets/sky/qwantani_dusk_2.webp`
+- `public/assets/sky/qwantani_dusk_2_lo.webp`
+- `public/assets/sky/qwantani_sunset.hdr`
+- `public/assets/sky/qwantani_sunset.json`
+- `public/assets/sky/qwantani_sunset.webp`
+- `public/assets/sky/qwantani_sunset_lo.webp`
+- `public/assets/sky/rogland_moonlit_night.hdr`
+- `public/assets/sky/rogland_moonlit_night.json`
+- `public/assets/sky/rogland_moonlit_night.webp`
+- `public/assets/sky/rogland_moonlit_night_lo.webp`
+- `public/assets/sky/rolling_hills.hdr`
+- `public/assets/sky/rolling_hills.json`
+- `public/assets/sky/rolling_hills.webp`
+- `public/assets/sky/rolling_hills_lo.webp`
+- `public/assets/tex/`: 9 files
+- `src/engine/film.js`
+- `src/engine/fx.js`
+- `src/engine/green.js`
+- `src/engine/human.js`
+- `src/engine/looks.js`
+- `src/engine/sets.js`
+- `src/engine/sky.js`
+- `src/engine/stage.js`
+- `tools/assets/`: 25 files
+- `tools/music/band.py`
+- `tools/music/build.py`
+- `tools/music/check.py`
+- `tools/music/critic.py`
+- `tools/music/engine.py`
+- `tools/music/index_samples.py`
+- `tools/music/score.py`

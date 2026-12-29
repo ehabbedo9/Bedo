@@ -6,7 +6,7 @@ Everything below may be used commercially, with one condition: **the voices row 
 | What | Source | Licence |
 |---|---|---|
 | Pictures: **made by AI** for this game, from the descriptions in `tools/pictures` | FLUX.2 [klein] 4B, Black Forest Labs | Apache 2.0 (the model). Every picture was looked at by eye before it went in |
-| Moving shots: **made by AI** from those pictures | Wan2.2-TI2V-5B, Wan team, Alibaba, with its four-step "Turbo" version | Apache 2.0 |
+| The moving shot (Jesus speaking on the hill): **made by AI** from its picture | Wan2.2-TI2V-5B, Wan team, Alibaba, with its four-step "Turbo" version | Apache 2.0 |
 | Depth of the pictures, so that they open up when you look around | Depth-Anything-V2-Small | Apache 2.0 |
 | Sharpening of the pictures | Real-ESRGAN (realesr-general-x4v3) | BSD 3-Clause |
 | Music | 19 pieces by **Scott Buckley**, www.scottbuckley.com.au. The full list is below | **CC BY 4.0: this credit has to stay in the game** (it is on the "عن اللعبة" page) |

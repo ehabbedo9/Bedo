@@ -1,49 +1,50 @@
-# What was checked on version 2
+# What was checked on version 3
 
 Everything ran in Chromium with a software renderer, so **no frame rate here says anything about a real phone**.
 
 | Check | Command | Result |
 |---|---|---|
-| Prologue, nine scenes, epilogue, start to end | `node dev/play.mjs <0..10> <folder> 844 390` | 11 of 11 reach the end, 0 errors, 0 requests outside the game |
-| Gospel text against the Bible files | `node tools/check-text.mjs` | 81 of 81 lines match exactly |
-| Menus by touch, landscape and portrait | `node dev/touch.mjs <folder> 844 390 menus`, `390 844` | 8 of 8 and 8 of 8 |
-| Play by touch, landscape and portrait | `node dev/touch.mjs <folder> 700 324 play`, `324 700` | 15 of 15 and 15 of 15 |
+| Prologue, nine scenes, epilogue, start to end | `node dev/play.mjs <0..10> <folder> 960 540` | 11 of 11 reach the end, 0 errors, 0 requests outside the game |
+| Gospel text against the Bible files | `node tools/check-text.mjs` | 82 of 82 lines match exactly |
+| Menus by touch, landscape and upright | `node dev/touch.mjs <folder> 844 390 menus`, `390 844` | 8 of 8 and 8 of 8 |
+| Play by touch, landscape and upright | `node dev/touch.mjs <folder> 700 324 play`, `324 700` | 15 of 15 and 15 of 15 |
 | Real blink through a camera | `node dev/blink.mjs face.y4m 18` | the video blinks about 6 times, the game saw 6. A rendered face, not a person |
-| Sound in real time, from a real tap | `node dev/hear.mjs out.webm 190 'النور'`, also `الشاطئ`, `الفجر` | 0 errors. Scene 5: the music falls to about -34 dB before the eyes open and rises to -13 dB with the first sight. Epilogue: it peaks at -13 to -14 dB. Dawn: silence, then the choir about 9 s after the name of Mary (heard before the last loudness change) |
-| Music files | decoded with ffmpeg | 16 pieces and 7 stings, none broken, -16.6 to -23.3 LUFS, true peak at most -1.5 dB |
-| The page build under strict page rules | `CSP=... node dev/touch.mjs` | 8 of 8 and 15 of 15 |
-| Seven stills | `artifacts/evidence.json` | see `artifacts/final/` |
-| Before and after | same moments of version 1 and 2, 1280x720 | `docs/compare/scene1.jpg` to `scene9.jpg` |
+| Sound in real time, from a real tap | `node dev/hear.mjs out.webm 100 'الجبل'`, also `البستان` | 100 s of each: 0 errors, the sound is running all the way, scene 4 -31 to -16 dB, scene 7 -32 to -16 dB |
+| Every picture, as the game shows it | `node dev/look.mjs <folder> 960 540 all`, `390 844 all` | 87 of 87 looked at by eye in both orientations |
+| Moving shot | `node dev/clip.mjs <folder> 844 390 2 4b s` | plays, and goes back into its picture without two faces on top of each other |
+| Before and after | same moment of version 2 (left) and 3 (right) | `docs/compare/scene1.jpg` to `scene9.jpg` |
 
-## Drawing load, the heaviest frame of each scene (triangles / draw calls), and picture memory on a phone-sized page
+Stills from the game: `artifacts/final/`.
 
-| Scene | Version 1 | Version 2 | Pictures, MB |
+## Drawing load and picture memory on a phone-sized page
+
+| Part | Version 2: triangles / draw calls | Version 2: pictures, MB | Version 3: pictures, MB |
 |---|---|---|---|
-| Prologue | new | 101k / 21 | 62 |
-| 1 | 205k / 76 | 242k / 79 | 142 |
-| 2 | 247k / 55 | 273k / 48 | 105 |
-| 3 | 268k / 29 | 298k / 28 | 80 |
-| 4 | 341k / 92 | 370k / 81 | 128 |
-| 5 | 208k / 47 | 241k / 45 | 101 |
-| 6 | 351k / 75 | 347k / 70 | 105 |
-| 7 | 415k / 64 | 422k / 63 | 125 |
-| 8 | 391k / 69 | 369k / 63 | 125 |
-| 9 | 161k / 17 | 165k / 21 | 80 |
-| Epilogue | new | 276k / 42 | 133 |
+| Prologue | 101k / 21 | 62 | 10 |
+| 1 | 242k / 79 | 142 | 59 |
+| 2 | 273k / 48 | 105 | 54 |
+| 3 | 298k / 28 | 80 | 39 |
+| 4 | 370k / 81 | 128 | 49 |
+| 5 | 241k / 45 | 101 | 25 |
+| 6 | 347k / 70 | 105 | 54 |
+| 7 | 422k / 63 | 125 | 59 |
+| 8 | 369k / 63 | 125 | 44 |
+| 9 | 165k / 21 | 80 | 34 |
+| Epilogue | 276k / 42 | 133 | 83 |
 
-The targets were 300k triangles, 150 calls and 128 MB. Scenes 4, 6, 7 and 8 go over on triangles for some moments, 7 the most (the arrest, with five people in full detail).
-The count includes the shadow pass. Resolution falls by itself when frames are slow, and the player can choose Low.
+Version 3 draws one picture over the whole screen, one more during a dissolve, and the dust. There are no 3D figures to draw.
+The moving shot in scene 4 also needs the phone's video decoder. That is not in the table.
 
 ## Not checked
 
 - Frame rate, heat and battery on a phone. The APK on a device.
-- iPhone Safari.
+- iPhone Safari, the moving shot there above all. If it cannot play, the picture stays.
 - The camera blink with a real person.
-- **Nobody has listened to the voices or the music.** Loudness, tuning, clicks, length and words per second were measured.
+- **Nobody has listened to the voices or the music.** Loudness, clicks and length were measured.
 
 ## Known weak points
 
-- Beard and hair edges go ragged at low resolution, small hairs stray at the temples, and far-off faces are simple.
-- In the climaxes the choir measures louder than the violins and covers some of their notes.
-- Everyone is barefoot, the soldiers too.
-- Voices are made by AI, one voice per person. See `CREDITS.md` before any commercial use.
+- Only one shot moves (Jesus speaking on the hill). The other 86 are pictures with depth.
+- The lips in the moving shot do not follow the words, and may go on for up to four seconds after a sentence while he returns to his first pose.
+- The player looks around inside a picture and does not walk freely.
+- Pictures and voices are made by AI. See `CREDITS.md` before any commercial use.

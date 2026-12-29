@@ -4,7 +4,7 @@ import * as T from 'three';
 const clamp = T.MathUtils.clamp, damp = T.MathUtils.damp, LINE = T.LinearFilter;
 export const LEVELS = { low: { dpr: 1, dust: 0.4, film: 0, size: 1280 }, medium: { dpr: 1.4, dust: 0.7, film: 1, size: 1280 }, high: { dpr: 1.75, dust: 1, film: 1 }, ultra: { dpr: 2, dust: 1, film: 1 }, cinematic: { dpr: 2.5, dust: 1.2, film: 1, hold: 1 } };
 // What every scene starts from; a scene or a single shot may change any of it.
-export const LOOK = { exposure: 1, sat: 1, contrast: 1, dream: 0.42, glow: 0.17, vig: 0.42, grain: 0.05, flick: 0, ripple: 0, tint: [1, 1, 1], lidGlow: 1 };
+export const LOOK = { exposure: 1, sat: 1, contrast: 1, dream: 0.42, glow: 0.17, vig: 0.42, grain: 0.04, flick: 0, ripple: 0, tint: [1, 1, 1], lidGlow: 1 };
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0., 1. ); }';
 const LAYER = (n) => `uniform sampler2D p${n}, z${n}, v${n}, w${n}; uniform vec4 r${n}; uniform vec2 k${n}, o${n}; uniform float m${n};`;
 const FS = `${[0, 1].map(LAYER).join('\n')}
@@ -51,13 +51,14 @@ void main(){
 const AIR = { dust: 0, ember: 1, rain: 2, ash: 3, drop: 4 };
 const AVS = `attribute vec4 s; uniform float time, kind, k, px, aspect; uniform vec2 pan; varying float a; varying float dp; float f( float x ){ return fract( x ); }
 void main(){ float z = .35 + s.z * .9; vec2 p; a = 1.; dp = s.z;
-  if ( kind < .5 ) { p = vec2( f( s.x + time * .006 * ( .4 + s.w ) + .02 * sin( time * .21 + s.w * 40. ) ), f( s.y + time * .004 * ( s.w - .3 ) + .03 * sin( time * .17 + s.x * 30. ) ) ); a = ( .5 + .5 * sin( time * ( .3 + s.w * .5 ) + s.x * 60. ) ) * smoothstep( 0., .1, p.x ) * smoothstep( 1., .9, p.x ); gl_PointSize = px * ( .0035 + .010 * s.z * s.z ); }
+  if ( kind < .5 ) { p = vec2( f( s.x + time * .006 * ( .4 + s.w ) + .02 * sin( time * .21 + s.w * 40. ) ), f( s.y + time * .008 * ( s.w - .12 ) + .03 * sin( time * .17 + s.x * 30. ) ) ); a = ( .5 + .5 * sin( time * ( .3 + s.w * .5 ) + s.x * 60. ) ) * smoothstep( 0., .1, p.x ) * smoothstep( 1., .9, p.x ) * step( s.w, .36 ) * .62 * mix( .15, 1., smoothstep( .10, .42, length( p - .5 ) ) ); gl_PointSize = px * ( .0045 + .020 * s.z * s.z * s.z ); } // few, soft, and hardly any in front of a face
+ 
   else if ( kind < 1.5 ) { float t = f( s.y + time * ( .07 + .12 * s.w ) ); p = vec2( .5 + ( s.x - .5 ) * ( .30 + t * .8 ) + .03 * sin( time * 1.3 + s.w * 50. + t * 9. ), t * 1.05 - .08 ); a = ( 1. - t ) * smoothstep( 0., .1, t ) * ( .6 + .4 * sin( time * 11. + s.w * 90. ) ); gl_PointSize = px * ( .0025 + .0045 * s.z ); }
   else if ( kind < 2.5 ) { float t = f( s.y - time * ( 1.5 + s.w * .9 ) ); p = vec2( f( s.x + ( 1. - t ) * .16 + time * .05 ), t * 1.3 - .15 ); a = .35 + .4 * s.z; gl_PointSize = px * ( .05 + .11 * s.z ); }
   else if ( kind < 3.5 ) { float t = f( s.y - time * ( .02 + .03 * s.w ) ); p = vec2( f( s.x + .05 * sin( time * .4 + s.w * 40. ) ), t ); a = .7; gl_PointSize = px * ( .003 + .006 * s.z ); }
   else { float t = f( s.y - time * ( .10 + .2 * s.w ) ); p = vec2( s.x, t * 1.2 - .1 ); a = smoothstep( 1., .8, t ); gl_PointSize = px * ( .004 + .006 * s.z ); }
   a *= k * step( s.w, 1. ); p += pan * z * .10; gl_Position = vec4( p * 2. - 1., 0., 1. ); }`;
-const AFS = `uniform float kind; uniform vec3 c; uniform float dim; varying float a, dp; void main(){ vec2 q = gl_PointCoord - .5; float m; if ( kind > 1.5 && kind < 2.5 ) { float x = q.x + q.y * .14; m = smoothstep( .012, .0, abs( x ) ) * smoothstep( .5, .1, abs( q.y ) ); } else { float r = length( q ) * 2.; m = mix( smoothstep( 1., .0, r ), smoothstep( 1., .7, r ) * .35, kind < .5 ? dp * dp : 0. ); } gl_FragColor = vec4( c * m * a * dim, 1. ); }`;
+const AFS = `uniform float kind; uniform vec3 c; uniform float dim; varying float a, dp; void main(){ vec2 q = gl_PointCoord - .5; float m; if ( kind > 1.5 && kind < 2.5 ) { float x = q.x + q.y * .14; m = smoothstep( .012, .0, abs( x ) ) * smoothstep( .5, .1, abs( q.y ) ); } else { float r = length( q ) * 2.; m = mix( smoothstep( 1., .0, r ), smoothstep( 1., .25, r ) * .30, kind < .5 ? dp * dp : 0. ); } gl_FragColor = vec4( c * m * a * dim, 1. ); }`;
 
 export class Screen {
   constructor(canvas, base) {

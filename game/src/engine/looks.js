@@ -25,7 +25,7 @@ export function skinMaterial(name, tex, o = {}) {
         sk = mix( sk, vec3( dot( sk, vec3( .3, .59, .11 ) ) ) * vec3( 1.02, 1., .96 ), pale );
         float st = smoothstep( .25, .75, vn( vMapUv * vec2( 900., 1400. ) ) ); float cap = smoothstep( .40, .32, vMapUv.x ); sk = mix( sk, under * mix( 1.6, 1.0, cap ) + sk * .10 * ( 1. - cap ), vColor.g * mix( .66 + .28 * st, .90 + .08 * st, cap ) );
         sk = mix( sk, vec3( .20, .145, .10 ), vColor.b * ( .25 + .5 * vn( vMapUv * vec2( 90., 140. ) ) ) );
-        diffuseColor.rgb = sk;`)
+        diffuseColor.rgb = sk * mix( vec3( .022, .012, .010 ), vec3( 1. ), smoothstep( .04, .30, ao ) );`)
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', 'vec4 nrm = texture2D( normalMap, vNormalMapUv ); float roughnessFactor = clamp( nrm.b * .98 + ( po.b - .5 ) * -.10 + vColor.g * .25 - wet * .28, .22, .95 );')
       .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/faceDirection = [^;]+;/, 'faceDirection = gl_FrontFacing ? 1.0 : - 1.0;'))
@@ -34,10 +34,10 @@ export function skinMaterial(name, tex, o = {}) {
       .replace('#include <lights_physical_pars_fragment>', LIGHTS.replace(DIFF, 'vec3 soft = ( vec3( dot( mix( geometryNormal, sssN, vec3( .75, .35, .2 ).r ), directLight.direction ), dot( mix( geometryNormal, sssN, .35 ), directLight.direction ), dot( mix( geometryNormal, sssN, .2 ), directLight.direction ) ) + vec3( .30, .10, .05 ) ) / vec3( 1.30, 1.10, 1.05 ); soft = clamp( soft, 0., 1. ); soft = soft * ( .85 + .15 * soft ); reflectedLight.directDiffuse += soft * directLight.color * diffuseBRDF * ( 1.0 - F );'))
       .replace('#include <normal_pars_fragment>', '#include <normal_pars_fragment>\nvec3 sssN;')
       .replace('#include <lights_physical_fragment>', 'sssN = nonPerturbedNormal;\n#include <lights_physical_fragment>')
-      .replace('#include <aomap_fragment>', `vec3 aoc = pow( vec3( ao ), vec3( .72, .98, 1.08 ) ); reflectedLight.indirectDiffuse *= aoc; reflectedLight.indirectSpecular *= ao * ao; reflectedLight.directDiffuse *= mix( vec3( 1. ), aoc, .55 ); reflectedLight.directSpecular *= mix( .25, 1., ao ) * ( 1. - .9 * vColor.g ); reflectedLight.indirectSpecular *= 1. - .9 * vColor.g;
+      .replace('#include <aomap_fragment>', `vec3 aoc = pow( vec3( ao ), vec3( .72, .98, 1.08 ) ); reflectedLight.indirectDiffuse *= aoc; reflectedLight.indirectSpecular *= ao * ao; reflectedLight.directDiffuse *= mix( vec3( 1. ), aoc, .55 ); reflectedLight.directSpecular *= mix( .25, 1., ao ) * smoothstep( .03, .2, ao ) * ( 1. - .9 * vColor.g ); reflectedLight.indirectSpecular *= 1. - .9 * vColor.g;
         float rim = pow( 1. - saturate( dot( normal, geometryViewDir ) ), 3.5 ); reflectedLight.indirectDiffuse += rim * diffuseColor.rgb * reflectedLight.indirectDiffuse * vec3( 2.2, 1.3, 1. );`);
   };
-  m.customProgramCacheKey = () => 'skin7'; return m;
+  m.customProgramCacheKey = () => 'skin9'; return m;
 }
 
 export function eyeMaterial(tex) {
@@ -45,7 +45,8 @@ export function eyeMaterial(tex) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader
       .replace('#include <map_fragment>', `float tooth = step( .5, vColor.g ), ao = vColor.r; vec2 ec = vMapUv - .5; float er = length( ec ); vec3 ey = texture2D( map, vMapUv ).rgb;
-        ey = mix( ey * vec3( .86, .82, .80 ), ey, smoothstep( .165, .15, er ) ); diffuseColor.rgb = ey * mix( mix( .16, 1., smoothstep( .05, .8, ao ) ), ao, tooth );`)
+        ey = mix( ey * vec3( .86, .82, .80 ), ey, smoothstep( .165, .15, er ) ); diffuseColor.rgb = ey * mix( .16, 1., smoothstep( .05, .8, ao ) );
+        if ( tooth > .5 ) { float tx = vMapUv.x * 12., gap = abs( fract( tx ) - .5 ) * 2., side = abs( vMapUv.x - .5 ) * 2.; if ( vMapUv.y < .05 + .10 * gap * gap * gap ) discard; diffuseColor.rgb = vec3( .50, .44, .35 ) * ( 1. - .45 * smoothstep( .80, 1., gap ) ) * mix( 1., .30, smoothstep( .15, .85, side ) ) * mix( 1., .45, smoothstep( .45, 1., vMapUv.y ) ); }`)
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( er < .19 ? .045 : .16, .30, tooth );')
       // the clear bulge over the iris catches the light on its own
@@ -55,7 +56,7 @@ export function eyeMaterial(tex) {
         vec3 lit = reflectedLight.indirectDiffuse / max( diffuseColor.rgb, vec3( .02 ) ) + reflectedLight.directDiffuse * 1.2; reflectedLight.directSpecular += ( 1. - tooth ) * smoothstep( .1, .6, ao ) * ( cl * 2.6 + c2 * .10 ) * ( dot( lit, vec3( .33 ) ) + .02 );
         reflectedLight.indirectSpecular *= mix( 1., .3, tooth ) * smoothstep( .0, .7, ao );`);
   };
-  m.customProgramCacheKey = () => 'eye4'; return m;
+  m.customProgramCacheKey = () => 'eye5'; return m;
 }
 
 // Ribbons of hair: r = root to tip, g = which ribbon, b = how far out it lies. Two highlights run across the strands, as on real hair.
@@ -65,7 +66,7 @@ export function hairMaterial(name, tex, o = {}) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rgb; uniform float tip, lash, grey; vec3 hT; float hx_;')
-      .replace('#include <map_fragment>', `vec4 hx = texture2D( map, vMapUv ); hx_ = .3 + 1.2 * hx.r; vec2 tw = fwidth( vMapUv ) * 1024.; float mip = clamp( log2( max( max( tw.x, tw.y ), 1. ) ), 0., 5. ); diffuseColor.a = hx.a * ( 1. + mip * .13 ) * mix( 1., smoothstep( 0., .05 + .10 * hx.g, vColor.r ), step( .5, vMapUv.y > .5 ? 1. : step( vMapUv.x, .75 ) ) ); if ( vMapUv.x > .75 && vMapUv.y < .25 ) { diffuseColor.a *= lash; }
+      .replace('#include <map_fragment>', `vec4 hx = texture2D( map, vMapUv ); hx_ = .3 + 1.2 * hx.r; vec2 tw = fwidth( vMapUv ) * 1024.; float mip = clamp( log2( max( max( tw.x, tw.y ), 1. ) ), 0., 5. ); diffuseColor.a = hx.a * ( 1. + mip * .13 ) * mix( 1., smoothstep( 0., .10 + .45 * hx.g, vColor.r ), step( .5, vMapUv.y > .5 ? 1. : step( vMapUv.x, .75 ) ) ); if ( vMapUv.x > .75 && vMapUv.y < .25 ) { diffuseColor.a *= lash; }
         vec3 hc = rgb * mix( .62, tip, smoothstep( .0, 1., vColor.r ) ) * ( .84 + .32 * vColor.g ) * ( .40 + 1.2 * hx.r ); hc *= mix( vec3( 1. ), vec3( 1.22, 1., .86 ), ( hx.g - .5 ) * .9 ); hc = mix( hc, vec3( .22, .205, .185 ) * ( .35 + .9 * hx.r ), clamp( grey * ( .35 + 1.3 * vColor.g ) + ( hx.g - .5 ) * grey, 0., 1. ) ); hc *= mix( .50, 1., vColor.b ) * mix( .7, 1., smoothstep( 0., .22, vColor.r ) ); diffuseColor.rgb = hc;`)
       .replace('#include <color_fragment>', '')
       .replace('#include <alphatest_fragment>', 'float ign = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ); diffuseColor.a = smoothstep( .07, .66, diffuseColor.a ) + ( ign - .5 ) * .20; if ( diffuseColor.a < .10 ) discard;')
@@ -75,7 +76,7 @@ export function hairMaterial(name, tex, o = {}) {
         .replace(DIFF, 'float bk = pow( saturate( - dot( geometryViewDir, directLight.direction ) ), 4. ); reflectedLight.directDiffuse += ( saturate( dot( geometryNormal, directLight.direction ) * .72 + .28 ) + bk * 1.6 * ( 1. - saturate( dot( geometryNormal, geometryViewDir ) ) ) ) * directLight.color * diffuseBRDF;'))
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectSpecular *= .30 * vColor.b; reflectedLight.indirectDiffuse *= mix( .7, 1.35, vColor.b );');
   };
-  m.customProgramCacheKey = () => 'hair9'; return m;
+  m.customProgramCacheKey = () => 'hair10'; return m;
 }
 
 // All clothes in one draw. The picture holds the folds of the finished drape (rg) and the shade inside them (b); it is laid out as the flat pattern, 3.4 m across.
@@ -103,7 +104,7 @@ export function clothMaterial(o, tex, folds) {
         vec3 cl = base * mix( mix( .50, 1.26, saturate( ( weave.g - .5 ) * 1.5 + .5 ) ) * mix( .70, 1.10, slub ) * vec3( 1. ), vec3( .8 + .4 * slub ), metalK );
         cl = mix( cl, dust * .8, clamp( vColor.b * dustK * ( .45 + .9 * big ) + .06 * wear * big, 0., 1. ) );
         wl = smoothstep( wet + .06, wet - .06, vRest.y + ( big - .5 ) * .06 ) * step( .001, wet ); cl *= mix( 1., .58, wl );
-        if ( ! gl_FrontFacing ) { cl *= .86; fold = mix( .5, 1., fold ); } fold = mix( fold, 1., vLap * .7 ); diffuseColor.rgb = cl;`)
+        if ( ! gl_FrontFacing ) { cl *= .86; fold = mix( .5, 1., fold ); } fold = mix( fold, 1., vLap * .7 ); if ( part < .5 ) fold = mix( fold, .74 + .26 * fold, smoothstep( .19, .26, abs( vRest.x ) ) * smoothstep( .70, .82, vRest.y ) ); diffuseColor.rgb = cl; // a sleeve was measured while it hung inside the mantle; it is seen when it comes out`)
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( .94 - .08 * weave.g, .55, wl ), .42 + .3 * weave.g, metalK );')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalK * .85;')
@@ -113,5 +114,5 @@ export function clothMaterial(o, tex, folds) {
       .replace('#include <aomap_fragment>', `float ao = fold * fold * .55 + fold * .45; vec3 aoc = pow( vec3( ao ), vec3( .92, 1., 1.06 ) ); reflectedLight.indirectDiffuse *= aoc; reflectedLight.indirectSpecular *= ao; reflectedLight.directDiffuse *= mix( vec3( 1. ), aoc, .5 ); reflectedLight.directSpecular *= mix( .35, 1., ao );
         float fz = pow( 1. - abs( dot( geometryViewDir, normal ) ), 3. ) * ( 1. - metalK ); reflectedLight.indirectDiffuse += fz * .55 * reflectedLight.indirectDiffuse; reflectedLight.directDiffuse += fz * .30 * reflectedLight.directDiffuse;`);
   };
-  m.customProgramCacheKey = () => 'cloth16'; return m;
+  m.customProgramCacheKey = () => 'cloth17'; return m;
 }

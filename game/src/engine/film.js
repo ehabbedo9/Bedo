@@ -42,7 +42,7 @@ export class Film {
         col = film( col ); vec3 sf = film( so * exposure * br_ ); vec3 scr = 1. - ( 1. - col ) * ( 1. - sf ); col = mix( col, mix( scr * .80, col, .35 ), dream * .42 ); // a soft double of the picture laid over itself
         float yl = clamp( min( col.r, col.g ) - col.b, 0., 1. ) * smoothstep( .35, .8, col.r ); col.g -= yl * .20; col.b += yl * .06; // lemon turns to honey
         float l = dot( col, vec3( .2126, .7152, .0722 ) );
-        col = mix( vec3( l ), col, sat ); col *= mix( shadowT, lightT, smoothstep( .02, .62, l ) ); col = clamp( ( col - .32 ) * contrast + .32, 0., 1. );
+        col = mix( vec3( l ), col, sat ); col *= mix( shadowT, lightT, smoothstep( .02, .62, l ) ); { float l1 = max( dot( col, vec3( .3, .59, .11 ) ), .0005 ), l2 = max( ( l1 - .32 ) * contrast + .32, l1 * .38 ); col = clamp( mix( col * ( l2 / l1 ), ( col - .32 ) * contrast + .32, smoothstep( .015, .17, l1 ) ), 0., 1. ); } /* in the dark the colour keeps its own hue: channel by channel, brown hair turned red */
         vec2 q = vUv + vec2( sin( time * .05 ), cos( time * .041 ) ) * .12; float lk = smoothstep( .42, 1.05, n( q * vec2( 1.1, .8 ) + vec2( time * .02, 2. ) ) * .75 + abs( c.x ) * .95 ); col += leakC * leak * lk * lk * .30 * ( 1. - l * .6 ); // light finding its way in from the side
         col = col * ( 1. - .035 * dream ) + vec3( .030, .024, .026 ) * dream; // blacks stay open
         vec2 d = c * vec2( min( aspect, 1.9 ) / 1.5, 1. ); col *= 1. - vig * smoothstep( .1, .95, dot( d, d ) * 1.9 );

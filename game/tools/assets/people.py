@@ -503,8 +503,11 @@ PB=skin(P0,WB); NB=np.einsum('vij,vj->vi',np.einsum('vb,bij->vij',WB,PM)[:,:3,:3
 for i in np.nonzero(kb)[0]: # skin that cloth covers is left out, so it can never show through when the body bends
     if (DOM[i] in('Head','Neck1') and not (S.get('veil') and SW[i]>.4)) or any(k in DOM[i] for k in('Hand','Finger','Thumb','Foot','Toe')): continue
     h=clo.ray_cast(V(PB[i]-NB[i]*.004),V(NB[i]),.06); hid[i]=0 if h[0] is None else 1
+slack=np.zeros(nb,np.float32)
+if slv>=.6: # the forearm stays whole inside a wide sleeve, because the sleeve opens when the hands come together; it is drawn in a little so it cannot push through
+    fa=np.array(['ForeArm' in d for d in DOM])&kb; slack[fa]=hid[fa]; hid[fa]=0
 for _ in range(3): Eb=edges(b); h2=hid.copy(); np.minimum.at(h2,Eb[:,0],hid[Eb[:,1]]); np.minimum.at(h2,Eb[:,1],hid[Eb[:,0]]); hid=np.where(P0[:,2]>M_['neck_z']-.14,h2,hid) # a neckline moves: a little more skin stays under its edge
-kb&=~(relax(hid[:,None],edges(b),.5,2)[:,0]>.80); say('visible skin',int(kb.sum()))
+kb&=~((relax(hid[:,None],edges(b),.5,2)[:,0]>.80)&~(slack>0)); say('visible skin',int(kb.sum()))
 hairT=None
 if CARDS: q=merge([dict(P=c['P'],F=c['F'],N=c['N']) for c in CARDS if c['kind']!='brow'] or [dict(P=np.zeros((3,3)),F=np.array([[0,1,2]]),N=np.zeros((3,3)))]); hairT=BVHTree.FromPolygons([tuple(p) for p in q['P']],[tuple(map(int,t)) for t in q['F']])
 AO=np.ones(nb,np.float32); I_=np.nonzero(kb)[0]; AO[I_]=occl(PB[I_],NB[I_],allc,.25,.003)
@@ -515,6 +518,21 @@ under_=np.zeros(nb,np.float32)
 if MALE and name not in('boy','soldier'): under_=np.maximum(under_,BM*(.9 if name!='john' else .5))
 under_=np.maximum(under_,SW*(.95 if HAS or S.get('veil') else .55 if not S.get('helmet') else .8)); under_=relax(under_[:,None],edges(b),.4,1)[:,0]
 dust_=np.clip((.09-P0[:,2])/.09,0,1)*.7
+def bow():
+    """where the upper teeth stand: the middle of their bow, and for each tooth its angle, its distance and its lower and upper end"""
+    P=getco(teeth); par=list(range(len(P)))
+    def root(i):
+        while par[i]!=i: par[i]=par[par[i]]; i=par[i]
+        return i
+    for x,y in edges(teeth): par[root(int(x))]=root(int(y))
+    rt=np.array([root(i) for i in range(len(P))]); mv=np.linalg.norm(delta['Teeth']['talk'],axis=1); one=[np.nonzero(rt==r)[0] for r in np.unique(rt)]; one=[g for g in one if len(g)<200 and mv[g].max()<1e-3] # each tooth is a piece of its own; the upper ones stay still when the jaw opens
+    cy=float(np.mean([P[g,1].mean() for g in one]))+.02; T_=[]
+    for g in one: x,y=P[g,0],P[g,1]-cy; T_.append((math.atan2(x.mean(),-y.mean()),np.hypot(x,y).max(),P[g,2].min(),P[g,2].max()))
+    T_=np.array(sorted(T_)); T_=T_[2:-2]; return cy,T_
+upper=bow()
+cy_,Tu=upper; q=P0-np.array([0,cy_,0]); rr=np.hypot(q[:,0],q[:,1]); lim=np.interp(np.arctan2(q[:,0],-q[:,1]),Tu[:,0],Tu[:,1]); nr=(bN[:,0]*q[:,0]+bN[:,1]*q[:,1])/(rr+1e-9); zc=float(Tu[:,2].mean())
+gullet=(np.abs(P0[:,2]-zc)<.032)&(np.abs(q[:,0])<.036)&(q[:,1]<.05)&((rr<lim+.0015)|((rr<lim+.0075)&(nr<.3))|((rr<lim+.014)&(nr<-.2))); AO[gullet]=.02; say('inside of the mouth',int((gullet&kb).sum())) # it is dark in there
+sl_=relax(slack[:,None],edges(b),.6,4)[:,0]; P0=P0-bN*(sl_*.006)[:,None]; setco(b,P0)
 def bodymesh(ratio):
     o=sub(kb,'B_'); [o.modifiers.remove(x) for x in list(o.modifiers)]
     if ratio<1:
@@ -531,8 +549,16 @@ def eyemesh(teethn):
     for i,t in enumerate(uv): c=np.array([150/512,1-363/512]) if t.mean(0)[0]<.5 else np.array([361/512,1-152/512]); U[i]=.5+(t-c)*(.40/.285)
     lid=occl(P,N,Hb,.02,.0006); C=np.stack([lid,np.zeros(len(P)),np.zeros(len(P)),np.ones(len(P))],1); out=[dict(P=P,N=N,F=vt,U=U,W=W,C=C,D=delta['Eyes'])]
     if teethn:
-        o=teeth; q=luv(o); vt,lt=tris(o); cu=q[lt].mean(1); d=delta['Teeth']; md=o.copy(); md.data=o.data.copy(); bpy.context.collection.objects.link(md); m2=md.modifiers.new('d','DECIMATE'); m2.ratio=teethn/len(vt); m2.use_collapse_triangulate=True; me=bpy.data.meshes.new_from_object(md.evaluated_get(bpy.context.evaluated_depsgraph_get())); md.modifiers.clear(); md.data=me; me.update(); P=getco(md); vt,lt=tris(md); uv=luv(md)[lt].mean(1); src=getco(o); K=KDTree(len(src)); [K.insert(p,i) for i,p in enumerate(src)]; K.balance(); id_=[K.find(p)[1] for p in P]
-        from numpy import array as ar_; im=bpy.data.images.load(SYS+'teeth/teeth_base/teeth.png'); im.scale(256,256); px=np.empty(256*256*4,np.float32); im.pixels.foreach_get(px); px=px.reshape(256,256,4); c=px[(uv[:,1]*255).astype(int).clip(0,255),(uv[:,0]*255).astype(int).clip(0,255)]; gum=(c[:,0]-c[:,1])>.18; U=np.where(gum[:,None,None],np.array([.97,.97]),np.array([.03,.97]))*np.ones((len(vt),3,2)); W=np.zeros((len(P),len(BN)),np.float32); W[:,ix('Head')]=1; dep=np.clip((P[:,1]-P[:,1].min())/.03,0,1); out.append(dict(P=P,N=getno(md),F=vt,U=U,W=W,C=np.stack([.42-.36*dep,np.ones(len(P)),np.zeros(len(P)),np.ones(len(P))],1),D={e:d[e][id_] for e in EXP})); bpy.data.objects.remove(md)
+        # the upper row only, as one bow laid over the front of the model's own teeth; the game draws the single teeth on it
+        cy,T_=upper; n_=len(T_); say('teeth',n_); mid=(T_[1:]+T_[:-1])/2; end=lambda a,b:a+(a-b)/2; K_=[end(T_[0],T_[1])]
+        for k in range(n_): K_+=[T_[k],mid[k] if k<n_-1 else end(T_[-1],T_[-2])]
+        NC,NR=len(K_)-1,3; Q=[];NQ=[];UQ=[]
+        for r in range(NR+1):
+            for k,(a,R_,lo,hi) in enumerate(K_): t=r/NR; R1=R_-(.0005 if k%2==0 else 0)-.0012*(2*t-.7)**2; Q.append([math.sin(a)*R1,cy-math.cos(a)*R1,lo+(hi+.002-lo)*t-.0045]); NQ.append([math.sin(a),-math.cos(a),.25*(1-2*t)]); UQ.append([k/NC,t])
+        Q,NQ,UQ=np.array(Q),np.array(NQ),np.array(UQ); F=[]
+        for r in range(NR):
+            for k in range(NC): a,b_=r*(NC+1)+k,(r+1)*(NC+1)+k; F+=[[a,a+1,b_+1],[a,b_+1,b_]]
+        F=np.array(F); W=np.zeros((len(Q),len(BN)),np.float32); W[:,ix('Head')]=1; out.append(dict(P=Q,N=NQ,F=F,U=UQ[F],W=W,C=np.tile(np.array([.4,1.,0.,1.]),(len(Q),1)),D={e:np.zeros_like(Q) for e in EXP}))
     return merge(out)
 # ================================================= write it out
 def image(n,a,cs='Non-Color'):

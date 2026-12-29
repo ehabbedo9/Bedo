@@ -452,12 +452,13 @@ def dohair():
         for layer,(cnt,w0,mind) in enumerate(((int(330*bd_),.0095,.0052),(int(330*bd_),.0070,.0050),(int(150*bd_),.0050,.007))):
             for p,n,t,w in roots(cnt,BM,mind):
                 u,v=(vuv[t]*w[:,None]).sum(0); must=u<.9 and abs(v-.517)<.05; sx=1 if p[0]>0 else -1; den_=float((BM[t]*w).sum()); L=(BL*float(blen(u,v))*(.75+.55*rng.random())*(1.15 if layer==2 else 1)+.006)*(.45+.55*min(1,den_*1.25))
-                if must: d=np.array([sx*(.55+.5*min(1,abs(p[0])/.02)),-.10,-.62]); L=max(.014,min(L,.022)); g,lf,wv=.10,.25,.10
+                if den_<.42 and not must: continue # the thin edge on the cheek is painted on the skin: single tufts there look like dots
+                if must: d=np.array([sx*(.55+.5*min(1,abs(p[0])/.02)),-.10,-.62]); L=max(.012,min(L,.0165)); g,lf,wv=.10,.25,.10
                 else: chin=np.clip((u-.925)/.02,0,1); d=np.array([sx*.10,-.12*(1-chin),-1.]); g,lf,wv=.16,.10+.22*chin,.45
                 d=norm(d-n*d.dot(n)*.9); C=grow(p,n,d,L,4 if L>.03 else 3,.0015+.0045*[.3,.8,1.3][layer]*rng.random(),g,wv*(.5+rng.random()),lf,freq=1.1+rng.random(),cloth=True); card(C,n,w0*(.8+.5*rng.random())*(.75 if must else 1),(CURL if not must else WISP)[rng.integers(2)],[.3,.7,1.][layer],taper=.30,vol=.85,root=(t,w),wt='face')
         MM_=BM*(vuv[:,0]<.902)*(abs(vuv[:,1]-.517)<.045)
         for p,n,t,w in roots(int(130*bd_),MM_,.0032):
-            sx=1 if p[0]>0 else -1; k=min(1,abs(p[0])/.022); d=norm(np.array([sx*(.35+.75*k),-.06,-.80+.25*k])); d=norm(d-n*d.dot(n)*.9); C=grow(p,n,d,(.013+.008*k)*(.8+.4*rng.random()),3,.0015+.002*rng.random(),.12,.12,.22,freq=1.,cloth=False); card(C,n,.0062*(.8+.5*rng.random()),WISP[1],.55+.4*rng.random(),taper=.3,vol=.75,root=(t,w),wt='face')
+            sx=1 if p[0]>0 else -1; k=min(1,abs(p[0])/.022); d=norm(np.array([sx*(.35+.75*k),-.06,-.80+.25*k])); d=norm(d-n*d.dot(n)*.9); C=grow(p,n,d,(.0095+.008*k)*(.8+.4*rng.random()),3,.0015+.002*rng.random(),.12,.12,.22,freq=1.,cloth=False); card(C,n,.0062*(.8+.5*rng.random()),WISP[1],.55+.4*rng.random(),taper=.3,vol=.75,root=(t,w),wt='face')
     KIND='brow'; Bp=getco(brow); 
     for s in(-1,1): # eyebrows: single hairs in small groups along the brow line
         q=Bp[(Bp[:,0]*s>0)]; o_=np.argsort(abs(q[:,0])); q=q[o_]; x0,x1=abs(q[0,0]),abs(q[-1,0]); full=S.get('brow',1.)

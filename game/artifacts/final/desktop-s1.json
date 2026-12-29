@@ -26,28 +26,28 @@
       "height": 720
     },
     "alphaPixels": 4096,
-    "variance": 246,
-    "colorBuckets": 192,
+    "variance": 245,
+    "colorBuckets": 174,
     "metrics": {
-      "colorBuckets": 249,
-      "colorEntropyBits": 4.94,
-      "edgeDensity": 0.308,
+      "colorBuckets": 221,
+      "colorEntropyBits": 5.62,
+      "edgeDensity": 0.198,
       "luminance": {
-        "mean": 36.3,
-        "p5": 0,
-        "p95": 98.3,
-        "contrast": 98.3
+        "mean": 57.6,
+        "p5": 23,
+        "p95": 108.7,
+        "contrast": 85.7
       },
-      "dominantColorShare": 0.269,
-      "nonBackgroundShare": 0.731
+      "dominantColorShare": 0.141,
+      "nonBackgroundShare": 0.859
     },
     "renderBudget": null,
     "diagnostics": {
       "scene": 0,
-      "tris": 182400,
-      "calls": 74,
-      "textures": 47,
-      "geometries": 50,
+      "tris": 232850,
+      "calls": 77,
+      "textures": 52,
+      "geometries": 53,
       "dpr": 1,
       "lid": 0,
       "log": 1

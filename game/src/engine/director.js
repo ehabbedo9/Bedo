@@ -5,6 +5,7 @@ export class Director {
   constructor(stage, ui, audio) { Object.assign(this, { stage, ui, audio }); this.wait_ = []; this.lid = 0; this.want = false; this.t = 0; this.closedFor = 0; this.openFor = 0; this.beat = 0; this.beatOn = 0; this.said = 0; this.speed = 1; this.log = []; }
   // ---------- clock ----------
   update(dt) {
+    if (this.best && --this.best.n < 0) { this.stage.film.keep(this.best.tag); this.best = null; }
     this.t += dt; const closing = this.want || this.shut; this.lid += ((closing ? 1 : 0) - this.lid) * Math.min(1, dt * (closing ? 22 : 9)); if (closing && this.lid > 0.985) this.lid = 1; if (!closing && this.lid < 0.004) this.lid = 0;
     if (this.lid > 0.97) { this.closedFor += dt; this.openFor = 0; } else { this.openFor += dt; if (this.lid < 0.5) this.closedFor = 0; }
     if (this.stage.near && !this.held) { this.idleSay = (this.idleSay ?? 0) + dt; if (this.idleSay > 1.5) this.stage.attend(null); }
@@ -17,7 +18,8 @@ export class Director {
   }
   // ---------- what the eye keeps ----------
   // The moment just left stays on the inside of the lids and sinks away; with eyes long shut, older ones drift up.
-  keep(best) { return this.stage.film.keep(best ?? null); }
+  // A picture worth remembering is taken two frames later, so that nobody in it is caught mid-blink.
+  keep(best) { if (!best) return this.stage.film.keep(null); for (const h of this.stage.people) { h.blinkT = -1; h.nextBlink = Math.max(h.nextBlink, 1.5); } this.best = { tag: best, n: 2 }; return null; }
   after(m, k = 0.9, s = 1.5) { if (!m) return; this.stage.film.recall(m); this.mem = { k, s, t: 0, one: true }; }
   drift(on, list) { this.mem = on ? { k: 0.62, s: 4.2, t: 4.2, list, i: 0 } : null; }
   remember(dt, u) {

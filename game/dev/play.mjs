@@ -4,7 +4,7 @@ const [n, out, W = 844, H = 390, stopAt = 999, from = 0] = process.argv.slice(2)
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: +W, height: +H } }); const errs = [], ext = [];
 p.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|ReadPixels|parallel_shader/.test(m.text()) && errs.push(m.text().slice(0, 400))); p.on('pageerror', (e) => errs.push(String(e.stack).slice(0, 500))); p.on('request', (r) => !r.url().startsWith(`http://localhost:${port}`) && !/^(data|blob):/.test(r.url()) && ext.push(r.url()));
 await p.goto(`http://localhost:${port}/?test`); await p.waitForFunction('window.__ready', null, { timeout: 20000 }); const t0 = Date.now();
-await p.evaluate((n) => { const g = window.__game; g.setPausedForScreenshot(true); g.play(n - 1); }, +n); await p.waitForFunction('__game.state().scene !== undefined', null, { timeout: 60000 }); console.log(`scene ${n} loaded in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+await p.evaluate((n) => { const g = window.__game; g.setPausedForScreenshot(true); g.play(n - 1); }, +n); await p.waitForFunction('__game.state().scene !== undefined', null, { timeout: 60000 }); await p.waitForFunction(() => document.querySelector('#card').hidden, null, { timeout: 20000 }); /* the card fades on the real clock, the scene runs on the fast one */ console.log(`scene ${n} loaded in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 const rows = []; let k = 0, last = null;
 for (; k < +stopAt; k++) {
   const r = await p.evaluate(async () => {

@@ -5,7 +5,8 @@ const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( positio
 const pass = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: `varying vec2 vUv;${fs}`, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false });
 const HF = T.HalfFloatType, half = (w, h) => new T.WebGLRenderTarget(Math.max(2, Math.round(w)), Math.max(2, Math.round(h)), { type: HF, depthBuffer: false });
 // What every scene starts from; a scene may change any of it.
-export const LOOK = { sat: 0.95, exposure: 1, bloom: 0.42, contrast: 1.12, vig: 0.15, glow: 1, dream: 0.5, haze: 0.035, leak: 0.35, hal: 0.7, rays: 0.32, grain: 0.02, shadowT: [0.95, 0.99, 1.07], lightT: [1.05, 1, 0.93], hazeC: [1, 0.86, 0.68], leakC: [1, 0.55, 0.22] };
+// Clear air: no veil, no light leaks, no shafts over the picture. Only the brightest points bleed a little.
+export const LOOK = { sat: 0.98, exposure: 0.86, bloom: 0.10, contrast: 1.2, vig: 0.18, glow: 1, dream: 0.10, haze: 0, leak: 0, hal: 0.35, rays: 0, grain: 0.014, shadowT: [0.95, 0.99, 1.07], lightT: [1.05, 1, 0.93], hazeC: [1, 0.86, 0.68], leakC: [1, 0.55, 0.22] };
 export class Film {
   constructor(renderer) {
     this.r = renderer; this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.sc = new T.Scene(); this.sc.add(this.quad); this.cam = new T.OrthographicCamera();

@@ -14,7 +14,7 @@ export async function loadSky(renderer, base, name, { yaw = 0, maxW = 6144 } = {
     uniforms: u, side: T.DoubleSide, depthWrite: true, toneMapped: false,
     vertexShader: 'varying vec3 vP; void main(){ vP = ( modelMatrix * vec4( position, 1. ) ).xyz; gl_Position = projectionMatrix * viewMatrix * vec4( vP, 1. ); }',
     fragmentShader: `varying vec3 vP; uniform sampler2D band, lo; uniform float v0, v1, yaw, gain, sat, soft, foc, lift; uniform vec3 tint; uniform vec4 horizon;
-      vec3 inv( vec3 y ){ y = min( y, vec3( .985 ) ); vec3 a = 2.51 - 2.43*y, b = .03 - .59*y, c = -.14*y; return ( -b + sqrt( max( b*b - 4.*a*c, 0. ) ) ) / ( 2.*a ); }
+      vec3 inv( vec3 y ){ y = min( y, vec3( .955 ) ); vec3 a = 2.51 - 2.43*y, b = .03 - .59*y, c = -.14*y; return ( -b + sqrt( max( b*b - 4.*a*c, 0. ) ) ) / ( 2.*a ); }
       void main(){
         vec3 d = normalize( vP - vec3( 0., ${EYE.toFixed(2)}, 0. ) ); float az = atan( d.z, d.x ) - yaw; vec2 uv = vec2( az * .15915494 + .5, asin( clamp( d.y, -1., 1. ) ) * .31830989 + .5 );
         vec2 dx = dFdx( uv ), dy = dFdy( uv ); dx.x -= floor( dx.x + .5 ); dy.x -= floor( dy.x + .5 );

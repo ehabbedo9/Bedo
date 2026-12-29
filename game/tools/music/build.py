@@ -4,7 +4,7 @@
   band.py   notation -> performance -> mix                      check.py   measurements after every render
   critic.py reads the score back as chords and voice-leading    index_samples.py  measures the true pitch of every sample
 
-REBUILD (about 40 min on two cores; samples are not committed)
+REBUILD (about 25 min in one process, some 5 GB of memory; samples are not committed)
   1. python -m venv venv; venv/bin/pip install numpy scipy numba soundfile pyloudnorm matplotlib     (ffmpeg with libmp3lame on PATH)
   2. in one folder `smp/`, all three libraries are CC0 1.0 (git clone --filter=blob:none, then check out only the folders in index_samples.py):
        smp/vsco   github.com/sgossner/VSCO-2-CE                       (commit 52ceb823)  sections, solo violin, contrabass, horn, flute

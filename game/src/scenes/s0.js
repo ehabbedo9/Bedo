@@ -1,7 +1,7 @@
 import { V, put, to, T, stones, hearth } from './lib.js'; import { motes, mist, bokeh } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 // The frame of the whole story: John, very old, by a small fire at dusk, tells it to whoever sits down beside him.
 export default {
-  label: 'تمهيد', title: 'العجوز', verse: 'الَّذِي سَمِعْنَاهُ، الَّذِي رَأَيْنَاهُ بِعُيُونِنَا، الَّذِي شَاهَدْنَاهُ، وَلَمَسَتْهُ أَيْدِينَا', ref: 'يوحنا الأولى ١: ١', cast: ['elder'],
+  label: 'تمهيد', title: 'العجوز', verse: 'الَّذِي سَمِعْنَاهُ، الَّذِي رَأَيْنَاهُ بِعُيُونِنَا، الَّذِي شَاهَدْنَاهُ، وَلَمَسَتْهُ أَيْدِينَا', ref: 'يوحنا الأولى ١: ١', mood: 'title', cast: ['elder'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('qwantani_dusk_2', { yaw: -1.8, gain: 0.30, tint: [1.0, 0.95, 1.02], sat: 1.05, env: 0.75, shadow: 0.5, moon: { dir: [-0.45, 0.6, 0.35], color: 0x9fb4e8, power: 0.7 } }); w.sky = sky;
     w.old = put(s, 'elder', 0.42, -2.75, to(0.42, -2.75, 0.02, -0.4), { clip: 'Think', robe: 0x9a8d74, mantle: 0x3d4652, stripe: 0.15, sorrow: 0.35, smile: 0.25 }); w.old.lookAt(null); const st = await stones(s); st(w.old, 1.5); w.fire = await hearth(s, [-0.25, 0, -1.95], { k: 0.55, power: 4.2 });

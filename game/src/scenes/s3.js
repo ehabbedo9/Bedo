@@ -1,6 +1,6 @@
 import { V, put, to, J, BOOK, T } from './lib.js'; import { rain, sea, mist, bokeh, flock } from '../engine/fx.js';
 export default {
-  title: 'العاصفة', verse: 'فَحَدَثَ نَوْءُ رِيحٍ عَظِيمٌ، فَكَانَتِ الْأَمْوَاجُ تَضْرِبُ إِلَى السَّفِينَةِ حَتَّى صَارَتْ تَمْتَلِئُ.', ref: 'مرقس ٤: ٣٧', say: 'كنتُ معه في السفينة تلك الليلة.', cast: ['jesus', 'peter', 'andrew', 'john'],
+  title: 'العاصفة', verse: 'فَحَدَثَ نَوْءُ رِيحٍ عَظِيمٌ، فَكَانَتِ الْأَمْوَاجُ تَضْرِبُ إِلَى السَّفِينَةِ حَتَّى صَارَتْ تَمْتَلِئُ.', ref: 'مرقس ٤: ٣٧', say: 'كنتُ معه في السفينة تلك الليلة.', mood: 'storm', cast: ['jesus', 'peter', 'andrew', 'john'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('overcast_soil_puresky', { gain: 0.3, tint: [0.8, 0.93, 1.08], sat: 0.55, env: 1.5, moon: { dir: [-0.35, 0.8, 0.6], color: 0xc4d2e4, power: 1.9 } }); w.sky = sky; sky.disc.visible = sky.shadow.visible = false; sky.group.position.y = -1.2; sky.u.horizon.value.set(0.030, 0.042, 0.055, 0.9);
     const boat = await s.set('boat', { rough: 0.62, color: 0xb9b4ae }); s.rig.add(boat.root); boat.root.rotation.y = 0; w.boat = boat; // bow behind the eyes, stern ahead

@@ -1,6 +1,6 @@
 import { V, put, to, J, T, stones } from './lib.js'; import { motes, mist, bokeh, flock } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 export default {
-  title: 'الجبل', verse: 'وَلَمَّا رَأَى الْجُمُوعَ صَعِدَ إِلَى الْجَبَلِ', ref: 'متى ٥: ١', say: 'كان يجلس، فنجلس حوله، وننسى الجوع والوقت.', cast: ['jesus', 'peter_lo', 'elder_lo', 'woman', 'boy', 'shepherd_lo', 'andrew_lo', 'joseph_lo', 'magdalene'],
+  title: 'الجبل', verse: 'وَلَمَّا رَأَى الْجُمُوعَ صَعِدَ إِلَى الْجَبَلِ', ref: 'متى ٥: ١', say: 'كان يجلس، فنجلس حوله، وننسى الجوع والوقت.', mood: 'hill', cast: ['jesus', 'peter_lo', 'elder_lo', 'woman', 'boy', 'shepherd_lo', 'andrew_lo', 'joseph_lo', 'magdalene'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('qwantani_sunset', { yaw: -1.75, sun: 1, env: 1.5, sat: 1.1, gain: 0.38, tint: [1.06, 0.98, 0.92] }); w.sky = sky; const rock = await s.set('rocks', { env: 0.7 }); w.rock = rock;
     w.j = put(s, 'jesus', 0.05, -3.2, 0, { clip: 'Think', y: 0.1 }); w.j.arm('Left', [0.14, 0.74, 0.42]); w.j.arm('Right', [-0.14, 0.72, 0.42]);

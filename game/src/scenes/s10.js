@@ -1,7 +1,7 @@
 import { V, put, to, J, T, stones, hearth, shore } from './lib.js'; import { motes, mist, bokeh, flock, shallows, sea, glow } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 // The shore, before sunrise. The eyes are Peter's. Then everything seen on the way comes back behind the lids, once.
 export default {
-  label: 'خاتمة', title: 'الشاطئ', verse: 'وَلَمَّا كَانَ الصُّبْحُ، وَقَفَ يَسُوعُ عَلَى الشَّاطِئِ', ref: 'يوحنا ٢١: ٤', say: 'وبعد أيام… عند البحيرة، قبل الشروق.', cast: ['jesus', 'john', 'andrew'],
+  label: 'خاتمة', title: 'الشاطئ', verse: 'وَلَمَّا كَانَ الصُّبْحُ، وَقَفَ يَسُوعُ عَلَى الشَّاطِئِ', ref: 'يوحنا ٢١: ٤', say: 'وبعد أيام… عند البحيرة، قبل الشروق.', mood: 'shore', cast: ['jesus', 'john', 'andrew'],
   async load({ stage: s, d }) {
     const w = { s }, sky = await s.sky('lakeside_sunrise', { yaw: -1.62, sun: 1, env: 1.15, sat: 0.72, gain: 0.17, tint: [0.80, 0.93, 1.16], shadow: 0.55 }); w.sky = sky; const boat = await s.set('boat', { rough: 0.7, color: 0xa9a49e }); boat.root.position.set(5.6, -0.42, -10.2); boat.root.rotation.set(0.03, 2.2, -0.16);
     w.j = put(s, 'jesus', 0.02, -3.15, 0, { clip: 'Think', y: 0.06, sorrow: 0.2, smile: 0.35 }); w.j.arm('Left', [0.14, 0.74, 0.42]); w.j.arm('Right', [-0.14, 0.72, 0.42]); w.john = put(s, 'john', -1.5, -2.55, to(-1.5, -2.55, 0, -1.9), { clip: 'Think' }); w.andrew = put(s, 'andrew', 1.55, -2.5, to(1.55, -2.5, 0, -1.9), { clip: 'Think' }); w.john.lookAt(w.j); w.andrew.lookAt(w.j);

@@ -1,6 +1,6 @@
 import { V, put, to, J, HEAVEN, T } from './lib.js'; import { glow, shallows, shaft, dove, motes, mist, bokeh, flock } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 export default {
-  title: 'النهر', verse: 'حِينَئِذٍ جَاءَ يَسُوعُ مِنَ الْجَلِيلِ إِلَى الْأُرْدُنِّ إِلَى يُوحَنَّا لِيَعْتَمِدَ مِنْهُ.', ref: 'متى ٣: ١٣', say: 'ثلاثون سنة من الصمت… ثم جاء إلى النهر.', cast: ['jesus', 'baptist', 'woman', 'elder_lo', 'shepherd_lo', 'boy'],
+  title: 'النهر', verse: 'حِينَئِذٍ جَاءَ يَسُوعُ مِنَ الْجَلِيلِ إِلَى الْأُرْدُنِّ إِلَى يُوحَنَّا لِيَعْتَمِدَ مِنْهُ.', ref: 'متى ٣: ١٣', say: 'ثلاثون سنة من الصمت… ثم جاء إلى النهر.', mood: 'river', cast: ['jesus', 'baptist', 'woman', 'elder_lo', 'shepherd_lo', 'boy'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('lakeside_sunrise', { yaw: -1.78, sun: 1, env: 1.7, sat: 1.15, gain: 0.34, tint: [1.1, 0.97, 0.88] }); w.sky = sky;
     w.bap = put(s, 'baptist', -0.35, -3.7, 0.25, { clip: 'Stand', y: -0.78 }); w.j = put(s, 'jesus', 3.4, -1.9, -1.2, { clip: 'Clasp', mantle: 0x70402f }); w.bap.cloth.userData.u.wet.value = 0.98;

@@ -1,6 +1,6 @@
 import { V, put, to, BOOK, HEAVEN, T, stones } from './lib.js'; import { flame, glow, motes, flicker, mist, beam, bokeh } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 export default {
-  title: 'المذود', verse: 'وَأَضْجَعَتْهُ فِي الْمِذْوَدِ، إِذْ لَمْ يَكُنْ لَهُمَا مَوْضِعٌ فِي الْمَنْزِلِ.', ref: 'لوقا ٢: ٧', say: 'هذه الليلة حكاها لي راعٍ عجوز، وهو يبكي.', cast: ['shepherd', 'elder', 'mary_young', 'joseph'],
+  title: 'المذود', verse: 'وَأَضْجَعَتْهُ فِي الْمِذْوَدِ، إِذْ لَمْ يَكُنْ لَهُمَا مَوْضِعٌ فِي الْمَنْزِلِ.', ref: 'لوقا ٢: ٧', say: 'هذه الليلة حكاها لي راعٍ عجوز، وهو يبكي.', mood: 'night', cast: ['shepherd', 'elder', 'mary_young', 'joseph'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('rogland_moonlit_night', { yaw: 2, gain: 0.2, tint: [0.74, 0.87, 1.13], sat: 0.42, env: 0.34, shadow: 0.55, moon: { dir: [-0.55, 0.75, 0.3], color: 0x9db8ff, power: 0.8 } });
     const [camp, lie, stand, cave, baby] = await Promise.all([s.set('camp', { at: [0, 0, -1.9] }), s.set('sheep_lie'), s.set('sheep_stand'), s.set('stable', { baked: true }), s.set('baby', { rough: 0.85, color: 0xc4d0e0 })]);

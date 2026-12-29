@@ -1,6 +1,6 @@
 import { V, put, to, J, T, YOU } from './lib.js'; import { motes, glow, mist, bokeh, flock } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 export default {
-  title: 'النور', verse: 'كَانَ بَارْتِيمَاوُسُ الْأَعْمَى ابْنُ تِيمَاوُسَ جَالِسًا عَلَى الطَّرِيقِ يَسْتَعْطِي.', ref: 'مرقس ١٠: ٤٦', say: 'وعند أريحا كان رجل لم يرَ الشمس قط.', cast: ['jesus', 'peter_lo', 'andrew_lo', 'woman', 'boy', 'elder_lo'],
+  title: 'النور', verse: 'كَانَ بَارْتِيمَاوُسُ الْأَعْمَى ابْنُ تِيمَاوُسَ جَالِسًا عَلَى الطَّرِيقِ يَسْتَعْطِي.', ref: 'مرقس ١٠: ٤٦', say: 'وعند أريحا كان رجل لم يرَ الشمس قط.', mood: 'dark', cast: ['jesus', 'peter_lo', 'andrew_lo', 'woman', 'boy', 'elder_lo'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('rolling_hills', { yaw: -2.5, sun: 1, env: 1.6, sat: 1.12, gain: 0.29, tint: [1.07, 0.98, 0.9] }); w.sky = sky; w.j = put(s, 'jesus', 0.02, -0.98, 0, { clip: 'Stand', smile: 0.4 }); w.j.arm('Right', [-0.34, 1.3, 0.42]); w.j.lookAt(s.cam);
     const P = (n, x, z, clip, o) => put(s, n, x, z, to(x, z), { clip, ...o }); w.crowd = [P('peter_lo', -1.35, -2.4, 'Clasp'), P('andrew_lo', 1.5, -2.5, 'Stand'), P('woman', -2.3, -1.5, 'Clasp', { smile: 0.5 }), P('boy', 1.85, -1.4, 'Stand', { smile: 0.6 }), P('elder_lo', 0.75, -3.6, 'Clasp')]; w.crowd.forEach((h) => h.lookAt(s.cam));

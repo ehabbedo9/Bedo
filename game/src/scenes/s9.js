@@ -1,6 +1,6 @@
 import { V, put, to, J, T, YOU } from './lib.js'; import { glow, motes, flicker, mist, bokeh, flock } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 export default {
-  title: 'الفجر', verse: 'أَمَّا مَرْيَمُ فَكَانَتْ وَاقِفَةً عِنْدَ الْقَبْرِ خَارِجًا تَبْكِي.', ref: 'يوحنا ٢٠: ١١', say: 'وفي فجر الأحد… كانت مريم أول من رآه.', cast: ['jesus'],
+  title: 'الفجر', verse: 'أَمَّا مَرْيَمُ فَكَانَتْ وَاقِفَةً عِنْدَ الْقَبْرِ خَارِجًا تَبْكِي.', ref: 'يوحنا ٢٠: ١١', say: 'وفي فجر الأحد… كانت مريم أول من رآه.', mood: 'lament', cast: ['jesus'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('klippad_sunrise_2', { yaw: 0, gain: 0.55, tint: [0.9, 0.94, 1.06], sat: 0.75, env: 0.8, sun: 0.5 }); w.sky = sky; w.tomb = await s.set('tomb', { at: [0, 0, -4.4], env: 1.0, color: 0xa3b0d6 }); w.sunK = sky.sun ? sky.sun.power * 0.5 : 1.6; s.light(V(0.62, 0.32, 0.7), new T.Color(0xffc590), 0.25, 8); s.aim(V(0, 0.8, -3.4));
     w.angels = [-0.75, 0.75].map((x) => { const g = s.keep(glow(0xfff3da, 1.7, 0, { hard: 1.7, rays: 0.12 })); g.position.set(x, 0.95, -7.0); return g; }); w.inside = s.point([0, 1.1, -6.6], 0xffecc8, 0, 6);

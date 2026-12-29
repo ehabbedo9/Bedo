@@ -1,7 +1,7 @@
 import { V, put, to, J, T, YOU } from './lib.js'; import { glow, motes, flicker, beam, bokeh } from '../engine/fx.js';
 const TX = [[-1.4, -2.28], [-0.7, -2.36], [0.7, -2.36], [1.4, -2.28], [-2.3, -1.7], [-2.35, -0.95], [2.3, -1.7], [2.35, -0.95]];
 export default {
-  title: 'العُلّيّة', verse: 'وَلَمَّا كَانَ الْمَسَاءُ اتَّكَأَ مَعَ الِاثْنَيْ عَشَرَ.', ref: 'متى ٢٦: ٢٠', say: 'وهذه الليلة… لم يحكِها بطرس يومًا إلا وبكى.', cast: ['jesus', 'john', 'judas', 'andrew_lo', 'joseph_lo', 'shepherd_lo', 'elder_lo', 'judas_lo'],
+  title: 'العُلّيّة', verse: 'وَلَمَّا كَانَ الْمَسَاءُ اتَّكَأَ مَعَ الِاثْنَيْ عَشَرَ.', ref: 'متى ٢٦: ٢٠', say: 'وهذه الليلة… لم يحكِها بطرس يومًا إلا وبكى.', mood: 'supper', cast: ['jesus', 'john', 'judas', 'andrew_lo', 'joseph_lo', 'shepherd_lo', 'elder_lo', 'judas_lo'],
   async load({ stage: s }) {
     const w = { s }; w.room = await s.set('upper', { baked: true }); const C = [['andrew_lo', {}], ['john', {}], ['joseph_lo', { robe: 0x6d6450, mantle: 0x3c4742 }], ['judas', {}], ['shepherd_lo', { robe: 0x5a4a3c, mantle: 0x6e6147 }], ['elder_lo', {}], ['judas_lo', { robe: 0x66604c }], ['andrew_lo', { robe: 0x4f4436, mantle: 0x6b4a3a }]];
     w.men = C.map(([n, o], i) => put(s, n, TX[i][0], TX[i][1], to(TX[i][0], TX[i][1], 0, -1.35), { clip: 'Think', y: -0.24, ...o })); w.john = w.men[1]; w.judas = w.men[3]; w.j = put(s, 'jesus', 0, -2.36, 0, { clip: 'Think', y: -0.2 });

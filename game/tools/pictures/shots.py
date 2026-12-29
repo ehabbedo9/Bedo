@@ -100,7 +100,7 @@ SHOTS = {
  '7h': ([], "Close-up of a young Judean servant woman in firelight at night pointing at us, narrowed eyes, speaking, stone arches in the dark behind her.", 88),
  '7i': ([], "Close-up of a stern temple guard of forty with a long black beard and a dark cloth wound around his head, in firelight at night, leaning towards us, certain he knows us, rough dark stone wall behind him.", 189),
  '7j': (['jesus'], "Across a dark stone courtyard between two bearded guards in head cloths the man from image 1, hands bound in front of him, has turned his head and looks straight at us over his shoulder, firelight on his face, no reproach, only love and sorrow. First grey light of dawn above the wall.", 90),
- '7k': ([], "Extreme close-up: two rough strong open palms of a middle-aged fisherman fill the picture, held out empty before him, wet with tears, the ends of wide loose brown handwoven sleeves at the wrists, everything behind the hands lost in deep blue shadow, first grey light of dawn on the skin.", 192),
+ '7k': (['draft_7k'], "The same picture as image 1, the same two open hands, but the skin of the palms is dry, rough and lined, with only two or three small tear drops on the fingers.", 193),
  # --- 8 the cross, seen by John
  '8a': (['plate/8g'], "Seen from far below on a bare rocky slope: the three wooden crosses from image 1, small dark silhouettes side by side on the hilltop against a huge stormy sky, a few people in long robes and veils standing close together at their foot." + CROSS, 201),
  '8b': (['draft_8b'], "The same picture as image 1, the same man in front of the same wooden cross in the same rain, but now his shoulders are bare and his face shows deep sorrow and exhaustion: eyebrows drawn up in compassion, lips slightly parted, his open eyes full of tears look straight into ours and forgive. Clean unhurt skin.", 208),
@@ -113,7 +113,7 @@ SHOTS = {
  # --- 9 the garden tomb, seen by Mary Magdalene
  '9a': ([], "A tomb cut in a limestone rock face before sunrise, the great round stone rolled aside, the low doorway open and black, wild flowers and grass, blue half-light, nobody there." + DAWN, 111),
  '9b': ([], "Inside a dim cave cut in the rock, a rough stone ledge along a solid rock wall, white linen cloths lying loosely folded on it and one small cloth rolled up by itself, very soft early light from the left on the linen, deep quiet shadows, nobody there.", 212),
- '9c': (['draft_9c'], "The same picture as image 1, but both young men are clean-shaven and beardless, their white robes reach the ground, and a soft golden glow comes from them and lights the stone around them.", 215),
+ '9c': (['draft_9c'], "The same picture as image 1, but both young men are clean-shaven and serious, and a very soft warm light rests on their faces and robes and on the rock around them, while the depth of the tomb behind them stays dark.", 216),
  '9d': (['jesus'], "A man stands in a garden some steps away against the rising sun, seen as if through tears, his face in shadow and out of focus, plain light linen clothes, almond trees." + DAWN, 114),
  '9e': (['jesus'], "Close-up of the man from image 1 in plain light linen, alive, first golden sun on his face, looking at us as one looks at a friend who has been crying, eyes shining with love." + LOOKS + DAWN, 215),
  '9f': (['jesus'], "The man from image 1 stands in the garden among wild flowers in golden sunrise light, both open hands held low and a little towards us, still and majestic, looking at us." + LOOKS + DAWN, 216),

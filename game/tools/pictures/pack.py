@@ -13,6 +13,11 @@ class Net(nn.Module): # SRVGGNetCompact, 32 convolutions
         o = x
         for l in s.body: o = l(o)
         return s.up(o) + F.interpolate(x, scale_factor=s.k, mode='nearest')
+def join(im, up): # the sharpener makes skin look painted. So it only draws the edges (hair, lashes, folds); skin, stone and sky keep the texture and grain they were made with
+    soft = torch.from_numpy(np.asarray(im.resize(SIZE, Image.LANCZOS)).copy()).permute(2, 0, 1)[None].float() / 255; up = F.interpolate(up, size=SIZE[::-1], mode='area').clamp(0, 1)
+    l = (up * torch.tensor([.299, .587, .114]).view(1, 3, 1, 1)).sum(1, keepdim=True); g = torch.hypot(F.pad(l[..., 1:] - l[..., :-1], (0, 1)), F.pad(l[..., 1:, :] - l[..., :-1, :], (0, 0, 0, 1)))
+    m = F.avg_pool2d(F.pad(F.max_pool2d(g, 5, 1, 2), (3,) * 4, mode='replicate'), 7, 1); m = ((m - .035) / .09).clamp(0, 1); fine = soft - F.avg_pool2d(F.pad(soft, (2,) * 4, mode='replicate'), 5, 1)
+    return (soft + fine * .35 * (1 - m) + (up - soft) * m * .8).clamp(0, 1)[0]
 def sharp():
     a, b = (torch.load(f'{W}/up/{f}.pth', map_location='cpu', weights_only=True)['params'] for f in ('realesr-general-x4v3', 'realesr-general-wdn-x4v3')); k = 0.35 # keep most of the film grain: it is what skin and stone look real by
     m = Net(); m.load_state_dict({n: a[n] * k + b[n] * (1 - k) for n in a}); return m.eval()
@@ -24,11 +29,11 @@ def main():
     for n in todo:
         t = time.time(); im = Image.open(f'{W}/plate/{n}.png').convert('RGB'); x = torch.from_numpy(np.asarray(im).copy()).permute(2, 0, 1)[None].float() / 255
         with torch.inference_mode():
-            y = F.interpolate(up(x), size=SIZE[::-1], mode='area').clamp(0, 1)[0]; soft = F.interpolate(x, size=SIZE[::-1], mode='bicubic', align_corners=False).clamp(0, 1)[0]; y = 0.72 * y + 0.28 * soft
+            y = join(im, up(x))
             d = dm(**ip(images=im, return_tensors='pt')).predicted_depth[None]
             d = F.interpolate(d, size=(180, 320), mode='bicubic', align_corners=False); lo, hi = torch.quantile(d, 0.01), torch.quantile(d, 0.99); d = ((d - lo) / (hi - lo)).clamp(0, 1)
             d = F.max_pool2d(d, 5, 1, 2); d = F.avg_pool2d(F.pad(d, (3,) * 4, mode='replicate'), 7, 1); d = F.avg_pool2d(F.pad(d, (2,) * 4, mode='replicate'), 5, 1)[0, 0] # near things grow a little, then soften: no torn edges
-        Image.fromarray((y.permute(1, 2, 0).numpy() * 255).round().astype('uint8')).save(f'{OUT}/{n}.webp', quality=80, method=6); Image.fromarray((d.numpy() * 255).round().astype('uint8')).convert('RGB').save(f'{OUT}/{n}_z.webp', quality=72, method=6)
+        Image.fromarray((y.permute(1, 2, 0).numpy() * 255).round().astype('uint8')).save(f'{OUT}/{n}.webp', quality=84, method=6); Image.fromarray((d.numpy() * 255).round().astype('uint8')).convert('RGB').save(f'{OUT}/{n}_z.webp', quality=72, method=6)
         print(n, os.path.getsize(f'{OUT}/{n}.webp') // 1024, 'KB', round(time.time() - t, 1), 's', flush=True)
     book = {}
     for n, p in POINTS.items():

@@ -4,13 +4,14 @@ import * as T from 'three';
 const clamp = T.MathUtils.clamp, damp = T.MathUtils.damp, LINE = T.LinearFilter;
 export const LEVELS = { low: { dpr: 1, dust: 0.4, film: 0, size: 1280 }, medium: { dpr: 1.4, dust: 0.7, film: 1, size: 1280 }, high: { dpr: 1.75, dust: 1, film: 1 }, ultra: { dpr: 2, dust: 1, film: 1 }, cinematic: { dpr: 2.5, dust: 1.2, film: 1, hold: 1 } };
 // What every scene starts from; a scene or a single shot may change any of it.
-export const LOOK = { exposure: 1, sat: 1, contrast: 1, dream: 0.42, glow: 0.26, vig: 0.42, grain: 0.05, flick: 0, ripple: 0, tint: [1, 1, 1], lidGlow: 1 };
+export const LOOK = { exposure: 1, sat: 1, contrast: 1, dream: 0.42, glow: 0.17, vig: 0.42, grain: 0.05, flick: 0, ripple: 0, tint: [1, 1, 1], lidGlow: 1 };
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0., 1. ); }';
 const LAYER = (n) => `uniform sampler2D p${n}, z${n}, v${n}, w${n}; uniform vec4 r${n}; uniform vec2 k${n}, o${n}; uniform float m${n};`;
 const FS = `${[0, 1].map(LAYER).join('\n')}
 uniform sampler2D mem; uniform float mixK, time, aspect, memA, exposure, sat, contrast, dream, glow, vig, grain, flick, ripple, blind, blindK, lid, blur, white, tears, black, memK, memS, adapt, lidGlow, tall; uniform vec3 tint;
 varying vec2 vUv;
 float h( vec2 p ){ p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
+float gr( vec2 p ){ vec3 a = fract( vec3( p.xyx ) * .1031 ); a += dot( a, a.yzx + 33.33 ); return fract( ( a.x + a.y ) * a.z ); } // film grain, without any weave in it
 float n( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f*f*(3.-2.*f); return mix( mix( h(i), h(i+vec2(1,0)), f.x ), mix( h(i+vec2(0,1)), h(i+vec2(1,1)), f.x ), f.y ); }
 // Looking past what is near: a short search along the line of sight through the depth of the picture.
 vec2 see( sampler2D z, vec2 uv, vec2 o ){ vec2 q = uv; for ( int i = 0; i < 5; i++ ) q = uv - o * ( texture2D( z, clamp( q, .002, .998 ) ).r - .5 ); return q; }
@@ -32,7 +33,7 @@ void main(){
   // Firelight never stands still: what is warm and lit breathes with the flame.
   if ( flick > .001 ) { float wm = clamp( ( A.s.r - A.s.b ) * 2.2, 0., 1. ), f = .55 * sin( time * 9.1 ) * sin( time * 5.3 ) + .6 * ( n( vec2( time * 5., 1. ) ) - .5 ) + .5 * ( n( vec2( time * 1.7, 7. ) ) - .5 ); col *= 1. + flick * .30 * wm * f; }
   float br_ = 1. + .03 * dream * sin( time * .37 ) + .02 * dream * sin( time * .83 + 1. ); vec3 g = max( A.g - .30, 0. ); col += g * glow * vec3( 1.12, .88, .66 ); // a little warmth around what is bright, never a veil
-  { vec3 d = 1. - ( 1. - col ) * ( 1. - A.s * .8 ); col = mix( col, mix( d * .84, col, .4 ), dream * .5 ); } // a soft double of the picture laid over itself
+  { vec3 d = 1. - ( 1. - col ) * ( 1. - A.s * .8 ); col = mix( col, mix( d * .84, col, .4 ), dream * .42 ) + ( A.c - A.s ) * dream * .30 * ( 1. - edge ) * ( 1. - blur ); } // a soft double of the picture laid over itself; pores, threads and lashes stay sharp where the eye rests
   col *= exposure * br_ * ( 1. + adapt ) * tint; float l = dot( col, vec3( .2126, .7152, .0722 ) ); col = mix( vec3( l ), col, sat ); col = max( ( col - .36 ) * contrast + .36, 0. ); col = col / ( 1. + max( max( col.r, max( col.g, col.b ) ) - .92, 0. ) );
   vec2 d = c * vec2( min( aspect, 1.9 ) / 1.5, 1. ); col *= 1. - vig * smoothstep( .1, .95, dot( d, d ) * 1.9 );
   // Somebody who has never seen: no picture, only warmth, and a stain of colour that swells when a voice is near.
@@ -43,7 +44,7 @@ void main(){
   float lidM = lid < .002 ? 0. : 1. - smoothstep( -.01, .05 + .16 * lid, dist ), fl = n( vUv * 3. + time * .05 ); vec3 lidC = vec3( .160, .070, .046 ) * lidGlow * ( 1. + .5 * fl ) * ( 1. - smoothstep( .9, 1., lid ) * .45 );
   if ( memK > .001 ) { float ma = sqrt( aspect / memA ); vec2 q = c * vec2( ma, 1. / ma ); vec2 mu = .5 + q * ( .94 - .10 * memS ) + ( vec2( n( vUv * 2.5 + time * .11 ), n( vUv * 2.5 + 7. - time * .09 ) ) - .5 ) * .05; vec3 m = texture2D( mem, clamp( mu, .001, .999 ) ).rgb; float ml = dot( m, vec3( .3, .59, .11 ) ); m = mix( vec3( ml ) * vec3( 1.12, .92, .72 ), m, .55 ); float mv = smoothstep( .36, .06, dot( q * vec2( 1., 1.15 ), q * vec2( 1., 1.15 ) ) + ( n( vUv * 4. - time * .1 ) - .5 ) * .14 ); vec2 me = smoothstep( .5, .27, abs( mu - .5 ) ); mv *= me.x * me.y; lidC = mix( lidC, m * 1.02, clamp( mv * memK, 0., 1. ) ); }
   col = mix( col, lidC, lidM ); col *= 1. - black;
-  l = dot( col, vec3( .3, .59, .11 ) ); col += ( h( vUv * 917. + fract( time ) * 7. ) - .5 ) * grain * ( .35 + 1.1 * sqrt( l ) * ( 1. - .6 * l ) );
+  l = dot( col, vec3( .3, .59, .11 ) ); vec2 gp = floor( gl_FragCoord.xy ) + floor( mod( time * 24., 512. ) ) * vec2( 37., 17. ); col += ( gr( gp ) + gr( gp + 71.7 ) - 1. ) * grain * ( .35 + 1.1 * sqrt( l ) * ( 1. - .6 * l ) );
   gl_FragColor = vec4( col, 1. );
 }`;
 // Things in the air between the eye and the picture.

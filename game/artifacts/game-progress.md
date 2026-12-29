@@ -4,6 +4,8 @@
 
 **State.** Version 2: a prologue, nine scenes and an epilogue play from start to end, with a recorded score and spoken lines.
 
+**Music.** 16 pieces and 7 short stings, 22.7 MB, written and mixed by `tools/music/` from recorded instruments, with a sampled choir, horns, trombones and tuba in the great moments. Each piece names its highest point (`peakAt`), and the scene makes it land on its moment: the first sight, the name of Mary, the raising of the bread. Sources and licences are in `CREDITS.md`.
+
 | Area | Where |
 |---|---|
 | Scenes | `src/scenes/s0.js` (prologue), `s1.js` to `s9.js`, `s10.js` (epilogue), `title.js`, helpers in `lib.js` |
@@ -17,5 +19,6 @@
 
 1. Play it on a real mid-range Android phone: frame rate, heat, loudness.
 2. Have a person listen to every voice line and every piece of music. They were only measured.
-3. Beards and hair at low resolution, sitting cloth in the crowd: the parts that still look like a game.
-4. Try the camera blink with real people, with and without glasses.
+3. Faces in the far crowd, laps of sitting people, bare feet for everyone (soldiers too), small stray hairs at the temples: the parts that still look like a game.
+4. Listen for the choir against the violins in the climaxes: by measurement it is the louder of the two.
+5. Try the camera blink with real people, with and without glasses.

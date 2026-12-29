@@ -9,7 +9,9 @@ Everything ran in Chromium with a software renderer, so **no frame rate here say
 | Menus by touch, landscape and portrait | `node dev/touch.mjs <folder> 844 390 menus`, `390 844` | 8 of 8 and 8 of 8 |
 | Play by touch, landscape and portrait | `node dev/touch.mjs <folder> 700 324 play`, `324 700` | 15 of 15 and 15 of 15 |
 | Real blink through a camera | `node dev/blink.mjs face.y4m 18` | the video blinks about 6 times, the game saw 6. A rendered face, not a person |
-| Sound in real time, from a real tap | `node dev/hear.mjs out.webm 110` | music, voices and narrated cards start; 0 errors |
+| Sound in real time, from a real tap | `node dev/hear.mjs out.webm 190 'النور'`, also `الشاطئ`, `الفجر` | 0 errors. Scene 5: the music falls to about -34 dB before the eyes open and rises to -13 dB with the first sight. Epilogue: it peaks at -13 to -14 dB. Dawn: silence, then the choir about 9 s after the name of Mary (heard before the last loudness change) |
+| Music files | decoded with ffmpeg | 16 pieces and 7 stings, none broken, -16.6 to -23.3 LUFS, true peak at most -1.5 dB |
+| The page build under strict page rules | `CSP=... node dev/touch.mjs` | 8 of 8 and 15 of 15 |
 | Seven stills | `artifacts/evidence.json` | see `artifacts/final/` |
 | Before and after | same moments of version 1 and 2, 1280x720 | `docs/compare/scene1.jpg` to `scene9.jpg` |
 
@@ -41,6 +43,7 @@ The count includes the shadow pass. Resolution falls by itself when frames are s
 
 ## Known weak points
 
-- Beard and hair edges go ragged at low resolution, and far-off faces are simple.
+- Beard and hair edges go ragged at low resolution, small hairs stray at the temples, and far-off faces are simple.
+- In the climaxes the choir measures louder than the violins and covers some of their notes.
 - Everyone is barefoot, the soldiers too.
 - Voices are made by AI, one voice per person. See `CREDITS.md` before any commercial use.

@@ -1,7 +1,7 @@
 # Every picture of the film: name -> (who is in it, what is seen, seed). People are given by their reference face, so they stay themselves.
 # The camera is always the eyes of the one who was there.
 STYLE = " Plain draped robes and mantles of first-century Judea and Galilee in smooth woven linen cloth, real skin texture with pores, natural light only, clear air, 65mm film, 40mm lens, natural colour, soft contrast, shallow depth of field, photorealistic cinematic film still."
-EMPTY = {'1b', '1e', '2i', '3g', '5b', '6f', '7f', '8e', '8g', '9a', '9b', 'ab', 'f5'} # nobody there: the sentence about robes would bring people in
+EMPTY = {'1b', '1e', '2i', '3g', '5b', '6f', '7f', '8e', '8g', '9a', '9b', 'ab', 'f5', '8b'} # nobody there: the sentence about robes would bring people in
 PLAIN = " Natural light only, clear air, 65mm film, 40mm lens, natural colour, soft contrast, shallow depth of field, photorealistic cinematic film still."
 NIGHT = " Deep blue night, only firelight on the faces, dark but readable."
 DUSK = " Dusk after sunset, violet-blue sky, warm light of a small fire on the face."
@@ -24,6 +24,7 @@ WEAR = {
 BARE = {'8b', '2g', 'aa'} # no word about clothes here
 RISEN = {'9d', '9e', '9f', 'aa', 'ac', 'ad', 'ae'} # after the resurrection: light linen only
 def wear(name, who): return ''.join(f" The {'woman' if x in ('mary', 'mary_old', 'magdalene') else 'man'} from image {k + 1} wears {LINEN if x == 'jesus' and name in RISEN else WEAR[x]}." for k, x in enumerate(who) if x in WEAR and name not in BARE)
+# A first attempt that was nearly right goes back in as 'draft_…' and only the mistake is described.
 SHOTS = {
  # --- the old man who tells it
  'f1': (['john_old'], "The old man from image 1 sits by a small driftwood fire on a hill above the sea, medium close-up, wrapped in his dark blue-grey shawl, wrinkled hands folded on a walking stick, turned to the camera as if to a grandchild, gentle and tired, looking at us." + DUSK, 3),
@@ -102,17 +103,17 @@ SHOTS = {
  '7k': ([], "Extreme close-up: two rough strong open palms of a middle-aged fisherman fill the picture, held out empty before him, wet with tears, the ends of wide loose brown handwoven sleeves at the wrists, everything behind the hands lost in deep blue shadow, first grey light of dawn on the skin.", 192),
  # --- 8 the cross, seen by John
  '8a': (['plate/8g'], "Seen from far below on a bare rocky slope: the three wooden crosses from image 1, small dark silhouettes side by side on the hilltop against a huge stormy sky, a few people in long robes and veils standing close together at their foot." + CROSS, 201),
- '8b': (['jesus'], "Extreme close-up of only the face of the man from image 1, from the forehead to the beard, seen from a little below, in front of a rough dark upright wooden beam and a black stormy sky: his head has sunk a little to one side, wet hair on his cheeks, clean unhurt skin wet with rain, deep sorrow and exhaustion, eyebrows drawn up in compassion, lips slightly parted, his open eyes full of tears look straight into ours and forgive." + CROSS, 206),
+ '8b': (['draft_8b'], "The same picture as image 1, the same man in front of the same wooden cross in the same rain, but now his shoulders are bare and his face shows deep sorrow and exhaustion: eyebrows drawn up in compassion, lips slightly parted, his open eyes full of tears look straight into ours and forgive. Clean unhurt skin.", 208),
  '8c': (['mary_old'], "Close-up of the woman from image 1 standing in the wind, her face lifted, silent tears running down her cheeks, one hand holding the edge of her veil at her throat." + CROSS, 203),
  '8d': (['mary_old'], "Close-up of the woman from image 1 turned to the camera, eyes full of tears and tenderness, she holds out her open hand towards us in the foreground, asking for ours." + CROSS, 204),
- '8e': (['plate/8g'], "The three wooden crosses from image 1 side by side, very small and far away on top of a bare rocky hill, the sky almost black with cloud in the middle of the day, only a faint cold grey glow behind the hill, empty wilderness all around in deep shadow." + CROSS, 207),
+ '8e': (['draft_8e'], "The same picture as image 1, the same dark hill and black clouds, but the three crosses are bare and empty: no cloth, no ladder, only sky between them.", 209),
  '8f': (['centurion'], "Close-up of the man from image 1 standing in the wind and rain, helmet under his arm, looking up, shaken, eyes wet." + CROSS, 106),
  '8g': ([], "Three empty wooden crosses on the hill at dusk after the storm, a ladder leaning on the middle one, a long white linen cloth moving in the wind, violet sky, nobody there.", 107),
  '8h': (['mary_old'], "The woman from image 1 sits at the foot of a rock at dusk holding a piece of folded linen against her cheek, eyes closed, as she once held a child, violet light.", 108),
  # --- 9 the garden tomb, seen by Mary Magdalene
  '9a': ([], "A tomb cut in a limestone rock face before sunrise, the great round stone rolled aside, the low doorway open and black, wild flowers and grass, blue half-light, nobody there." + DAWN, 111),
  '9b': ([], "Inside a dim cave cut in the rock, a rough stone ledge along a solid rock wall, white linen cloths lying loosely folded on it and one small cloth rolled up by itself, very soft early light from the left on the linen, deep quiet shadows, nobody there.", 212),
- '9c': ([], "Seen from the low doorway of a dim rock tomb: two serene beardless young men with long dark hair, in white linen robes that reach the ground, with long wide sleeves and high round necks, sit on a rough stone ledge, one at each end, a long narrow strip of old linen lies loosely unwound on the stone between them, they look at us kindly, a soft warm glow on the rock around them.", 214),
+ '9c': (['draft_9c'], "The same picture as image 1, but both young men are clean-shaven and beardless, their white robes reach the ground, and a soft golden glow comes from them and lights the stone around them.", 215),
  '9d': (['jesus'], "A man stands in a garden some steps away against the rising sun, seen as if through tears, his face in shadow and out of focus, plain light linen clothes, almond trees." + DAWN, 114),
  '9e': (['jesus'], "Close-up of the man from image 1 in plain light linen, alive, first golden sun on his face, looking at us as one looks at a friend who has been crying, eyes shining with love." + LOOKS + DAWN, 215),
  '9f': (['jesus'], "The man from image 1 stands in the garden among wild flowers in golden sunrise light, both open hands held low and a little towards us, still and majestic, looking at us." + LOOKS + DAWN, 216),
@@ -123,5 +124,5 @@ SHOTS = {
  'ad': (['jesus'], "Close-up of the man from image 1 on the shore, first sunlight on his face, looking at us with deep joy and forgiveness, his hand reaching out to our shoulder at the edge of the picture." + LOOKS + LAKE, 224),
  'ae': (['jesus'], "The man from image 1 stands on the shore, golden sunrise over the lake behind him, hair moving in the wind, open hands held low, looking at us with love." + LOOKS + LAKE, 225),
  # --- the first screen
- 't': (['jesus'], "Seen from behind at a distance: a man with shoulder-length dark hair in a long linen tunic and a dark red mantle walks alone through golden grass as high as his knees towards the Sea of Galilee at sunrise, one hand brushing the tips of the grass, wide open sky, mist on the water.", 132),
+ 't': (['draft_t'], "The same picture as image 1, the same man walking away in the same clothes, but the golden grass has grown tall around him, up to his knees, and hides the path and his feet.", 133),
 }

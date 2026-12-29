@@ -400,6 +400,14 @@ def card(C,n0,w0,tile,col,taper=.55,vol=.6,root=None,wt=None,flat=0.,twist=.7):
     U=np.concatenate([np.stack([np.full(m_,u0),v0+(v1-v0)*s],1),np.stack([np.full(m_,u1),v0+(v1-v0)*s],1)]); F=np.array([[i,i+m_,i+m_+1] for i in range(m_-1)]+[[i,i+m_+1,i+1] for i in range(m_-1)]); CARDS.append(dict(P=P,N=N,U=U,F=F,c=np.tile(np.stack([s,np.full(m_,rng.random()),np.full(m_,col)],1),(2,1)),root=root,wt=wt,kind=KIND))
 LONGT=[((i*128+4)/1024,.005,((i+1)*128-4)/1024,.99) for i in range(6)]; CURL=[(772/1024,(i*256+2)/1024,892/1024,(i*256+252)/1024) for i in range(2)]; WISP=[(900/1024,(i*256+2)/1024,1020/1024,(i*256+252)/1024) for i in range(2)]
 STY=S.get('hairdo') or ('long' if S.get('hair')=='long01' else 'short'); HAS=not S.get('veil') and not S.get('helmet'); den=S.get('hair_n',1.)
+def tucked(C): # hair stays under the veil
+    global VB
+    if VB is None: VB=bvh(*[q['o'] for q in pieces if q['part']==1])
+    for i,q in enumerate(C):
+        d=q-hc; L=np.linalg.norm(d); d=d/L; h=VB.ray_cast(V(hc+d*.05),V(d),.20)
+        if h[0] is not None and h[3]+.05<L+.006: C[i]=hc+d*(h[3]+.05-.006)
+    return C
+VB=None
 def dohair():
     global KIND; KIND='hair'
     if HAS and STY=='long':
@@ -418,7 +426,7 @@ def dohair():
     if S.get('veil'): # a little hair at the brow, under the cloth
         for layer,(cnt,off,w0,mind,tl) in enumerate(((190,.002,.030,.0085,(0,1)),(200,.0045,.020,.0075,(0,1,2)),(110,.0062,.010,.009,(3,4)))):
             for p,n,t,w in roots(cnt,SW*(P0[:,1]<hc[1]+.03),mind):
-                sx=1 if p[0]>0 else -1; near=np.clip(1-abs(p[0])/.03,0,1); cm=np.array([sx*(.45+.5*near),.62,-.42]); d=norm(cm-n*cm.dot(n)); C=grow(p,n,d,.11*(.8+.4*rng.random()),7,off*(.8+.4*rng.random()),.12,.03,.05+.2*near,cloth=False,comb=cm); card(C,n,w0*(.8+.4*rng.random()),LONGT[tl[rng.integers(len(tl))]],[.3,.6,1.][layer],taper=.35,wt='hair',vol=.8,twist=.12)
+                sx=1 if p[0]>0 else -1; near=np.clip(1-abs(p[0])/.03,0,1); cm=np.array([sx*(.45+.5*near),.62,-.42]); d=norm(cm-n*cm.dot(n)); C=grow(p,n,d,.11*(.8+.4*rng.random()),7,off*(.8+.4*rng.random()),.12,.03,.05+.2*near,cloth=False,comb=cm); C=tucked(C); card(C,n,w0*(.8+.4*rng.random()),LONGT[tl[rng.integers(len(tl))]],[.3,.6,1.][layer],taper=.35,wt='hair',vol=.8,twist=.12)
     BL=S.get('beard_cm',{'jesus':.019,'baptist':.075,'peter':.042,'judas':.020,'andrew':.034,'joseph':.044,'elder':.075,'shepherd':.018,'john':.004}.get(name,.02)) if MALE and name not in('boy','soldier') else 0
     if BL>.008:
         KIND='beard'; bd_=S.get('beard_n',1.)
@@ -473,7 +481,7 @@ def vis(i):
 kb=np.array([vis(i) for i in range(nb)]); allc=bvh(coll,*[p['o'] for p in pieces])
 PB=skin(P0,WB); NB=np.einsum('vij,vj->vi',np.einsum('vb,bij->vij',WB,PM)[:,:3,:3],bN); clo=bvh(*[p['o'] for p in pieces if p['part']!=3]); hid=np.zeros(nb,np.float32)
 for i in np.nonzero(kb)[0]: # skin that cloth covers is left out, so it can never show through when the body bends
-    if DOM[i] in('Head','Neck1') or any(k in DOM[i] for k in('Hand','Finger','Thumb','Foot','Toe')): continue
+    if (DOM[i] in('Head','Neck1') and not (S.get('veil') and SW[i]>.4)) or any(k in DOM[i] for k in('Hand','Finger','Thumb','Foot','Toe')): continue
     h=clo.ray_cast(V(PB[i]-NB[i]*.004),V(NB[i]),.06); hid[i]=0 if h[0] is None else 1
 kb&=~(relax(hid[:,None],edges(b),.5,2)[:,0]>.80); say('visible skin',int(kb.sum()))
 hairT=None

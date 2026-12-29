@@ -17,7 +17,7 @@ export class Director {
   }
   // ---------- what the eye keeps ----------
   // The moment just left stays on the inside of the lids and sinks away; with eyes long shut, older ones drift up.
-  keep(best) { const m = this.stage.film.keep(best ?? null); if (best) (this.stage.film.best ??= {})[best] = m; return m; }
+  keep(best) { return this.stage.film.keep(best ?? null); }
   after(m, k = 0.9, s = 1.5) { if (!m) return; this.stage.film.recall(m); this.mem = { k, s, t: 0, one: true }; }
   drift(on, list) { this.mem = on ? { k: 0.62, s: 4.2, t: 4.2, list, i: 0 } : null; }
   remember(dt, u) {

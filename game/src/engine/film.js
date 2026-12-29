@@ -78,7 +78,7 @@ export class Film {
     u.rays.value = ray; const dk = u.dofK.value; u.dofK.value = dof; u.t.value = this.rt.texture; u.bl.value = P[0].texture; u.soft.value = this.softRT.texture; r.autoClear = true; this.blit(this.final, null); u.rays.value = want; u.dofK.value = dk;
   }
   // Keep this moment: a small soft copy of what is in front of the eyes, to come back behind the lids later.
-  keep(tag) { const a = this.memory; let m = a.length >= 14 ? a.splice(1 + (this.memI++ % 9), 1)[0] : { rt: new T.WebGLRenderTarget(256, 256, { depthBuffer: false }) }; m.tag = tag; const lid = this.u.lid.value; this.u.lid.value = 0; const k = this.u.memK.value, w = this.u.white.value, b = this.u.black.value; this.u.memK.value = this.u.white.value = this.u.black.value = 0; if (this.u.t.value) { this.blit(this.final, m.rt); a.push(m); } Object.assign(this.u.lid, { value: lid }); this.u.memK.value = k; this.u.white.value = w; this.u.black.value = b; this.r.setRenderTarget(null); return m; }
+  keep(tag) { const a = tag ? [] : this.memory; let m = (tag && (this.best ??= {})[tag]) || (a.length >= 14 ? a.splice(1 + (this.memI++ % 9), 1)[0] : { rt: new T.WebGLRenderTarget(384, 384, { depthBuffer: false }) }); if (tag) this.best[tag] = m; m.tag = tag; const lid = this.u.lid.value; this.u.lid.value = 0; const k = this.u.memK.value, w = this.u.white.value, b = this.u.black.value; this.u.memK.value = this.u.white.value = this.u.black.value = 0; if (this.u.t.value) { this.blit(this.final, m.rt); a.push(m); } Object.assign(this.u.lid, { value: lid }); this.u.memK.value = k; this.u.white.value = w; this.u.black.value = b; this.r.setRenderTarget(null); return m; }
   recall(m) { this.u.mem.value = m ? (m.isTexture ? m : m.rt.texture) : null; }
 }
 const S = new T.Vector3();

@@ -90,7 +90,7 @@ class Bank:
         s.by = {}; s.c = {}; s.l = {}
         for r in json.load(open(IDX)):
             if r["conf"] < .4 and r["inst"] in ("piano","harp"): continue        # mis-detected extremes
-            if r["inst"]=="harp" and r["layer"]==0: continue
+            if r["inst"]=="harp" and r["layer"]<2: continue                             # only a few strings were recorded that softly: the filter makes the pp
             if r["inst"]=="chime" and r["dur"]<4.2: continue
             if r["inst"]=="piano" and r["dur"]<8 and r["midi"]<80: continue
             s.by.setdefault(r["inst"],[]).append(r)
@@ -111,7 +111,8 @@ class Bank:
         return s.c[f]
     def pick(s, inst, m, layer, rr=0, alt=0):
         """nearest sample of that layer; rr alternates bow directions/doubles; alt=1 borrows the neighbour"""
-        q = [r for r in s.by[inst] if r["layer"]==layer]
+        q = [r for r in s.by[inst] if r["layer"]==layer]; d = min(abs(r["midi"]-m) for r in q); e = min(s.by[inst], key=lambda r:abs(r["midi"]-m))
+        if d > abs(e["midi"]-m)+1.5 and d > 2.6: q = [r for r in s.by[inst] if r["layer"]==e["layer"]]     # a hole in this layer: another layer's own note beats a far transposition
         ds = sorted({round(r["midi"]*2)/2 for r in q}, key=lambda k: abs(k-m)); k = ds[0]
         if alt and len(ds)>1 and abs(ds[1]-m) < 3.6: k = ds[1]
         q = [r for r in q if round(r["midi"]*2)/2==k]
@@ -241,7 +242,7 @@ def sustain(inst, m, t0, dur, dyn, rng, li=None, lo=None, port=False, pout=False
 
 HIT = {  # rng dB, brightness (soft, loud) Hz, layer thresholds, damper tau, sustain lift
  "piano": dict(rng=33, fc=(1250,6000), lay=(.62,.90), rel=.60, lift=1.0, slope=-.06, felt=(.016,.45), ring=(1.6,5)),
- "harp":  dict(rng=29, fc=(1900,7000),  lay=(.0,.66), rel=.9, lift=.0, slope=-.03, felt=(.006,.25), ring=(4,7)),
+ "harp":  dict(rng=29, fc=(2500,8000),  lay=(0,0,.82), rel=.9, lift=.0, slope=-.03, felt=(.006,.25), ring=(1.2,3)),
  "glock": dict(rng=30, fc=(3000,8000), lay=(.45,.8), rel=1.4, lift=0, slope=-.12, felt=(.010,.5)),
  "chime": dict(rng=28, fc=(2200,7000),  lay=(), rel=1.2, lift=0, slope=-.08, felt=(.010,.3)),
  "timp":  dict(rng=34, fc=(260,1500),   lay=(.4,.72), rel=.5, lift=0, slope=0),

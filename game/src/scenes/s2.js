@@ -1,6 +1,6 @@
 import { V, put, to, J, HEAVEN, T } from './lib.js'; import { glow, shallows, shaft, dove, motes, mist, bokeh, flock } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 export default {
-  title: 'النهر', verse: 'حِينَئِذٍ جَاءَ يَسُوعُ مِنَ الْجَلِيلِ إِلَى الْأُرْدُنِّ إِلَى يُوحَنَّا لِيَعْتَمِدَ مِنْهُ.', ref: 'متى ٣: ١٣', cast: ['jesus', 'baptist', 'woman', 'elder_lo', 'shepherd_lo', 'boy'],
+  title: 'النهر', verse: 'حِينَئِذٍ جَاءَ يَسُوعُ مِنَ الْجَلِيلِ إِلَى الْأُرْدُنِّ إِلَى يُوحَنَّا لِيَعْتَمِدَ مِنْهُ.', ref: 'متى ٣: ١٣', say: 'ثلاثون سنة من الصمت… ثم جاء إلى النهر.', cast: ['jesus', 'baptist', 'woman', 'elder_lo', 'shepherd_lo', 'boy'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('lakeside_sunrise', { yaw: -1.78, sun: 1, env: 1.7, sat: 1.15, gain: 0.34, tint: [1.1, 0.97, 0.88] }); w.sky = sky;
     w.bap = put(s, 'baptist', -0.35, -3.7, 0.25, { clip: 'Stand', y: -0.78 }); w.j = put(s, 'jesus', 3.4, -1.9, -1.2, { clip: 'Clasp', mantle: 0x70402f }); w.bap.cloth.userData.u.wet.value = 0.98;
@@ -24,7 +24,7 @@ export default {
     audio.play('wonder'); audio.mix({ water: 0.3 }, 2); w.dove.visible = true; s.focus(V(0.35, 3.4, -5), 0.9); w.j.face.blink = 0; w.j.lookAt(V(0.5, 7, -3)); w.crowd.forEach((h) => h.lookAt(V(0.35, 6, -6)));
     await d.tween(3, (k) => { w.shaft.u.k.value = 0.5 * k; w.glow.u.k.value = 0.6 * k; s.film.u.bloom.value = 0.42 + 0.2 * k; s.film.u.exposure.value = 1 + 0.12 * k; }); d.tween(6, (k) => { const a = (1 - k) * 5; w.dove.position.set(0.5 + Math.sin(a) * 1.5 * (1 - k), 7.4 - 5.65 * k, -4.4 - 2.4 * (1 - k)); w.dove.rotation.y = a * 0.7 + 0.4; }, (x) => x).catch(() => {});
     await d.wait(2.4); await d.say(HEAVEN, 'هَذَا هُوَ ابْنِي الْحَبِيبُ الَّذِي بِهِ سُرِرْتُ', { ref: 'متى ٣: ١٧', sec: 6 }); s.focus(w.j, 1); await d.tween(3, (k) => { w.shaft.u.k.value = 0.5 * (1 - k); w.glow.u.k.value = 0.6 * (1 - k); w.dove.position.y = 1.75 + k * 5; w.dove.position.z = -4.4 - k * 5; }); w.dove.visible = false; audio.mix({ water: 1, birds: 0.6, wind: 0.25 }, 3); audio.play('river');
-    w.crowd.forEach((h) => h.lookAt(w.j)); w.j.lookAt(s.cam); ar = false; w.j.walkTo(0.62, -1.25, { stop: 'Clasp', face: V(0, 0, 0.2) }).then(() => (ar = true)); await d.until(() => ar, 12); w.j.face.smile = 0.5; s.focus(w.j, 1.8); await d.wait(1.2); await d.think('مرّ بي. نظر إليّ، كأنه يعرف اسمي.');
+    w.crowd.forEach((h) => h.lookAt(w.j)); w.j.lookAt(s.cam); ar = false; w.j.walkTo(0.62, -1.25, { stop: 'Clasp', face: V(0, 0, 0.2) }).then(() => (ar = true)); await d.until(() => ar, 12); w.j.face.smile = 0.5; s.focus(w.j, 1.8); await d.wait(1.2); await d.think('مرّ بي. نظر إليّ، كأنه يعرف اسمي.'); d.keep('s2');
     await d.blink(null, { hint: 'انظر إليه، ثم ارمِش', lines: [{ who: { n: '' }, text: 'الماء يقطر من ثوبه. وأنا نسيتُ لماذا جئت.', look: false, after: 2.5 }] }); await d.fade(1, 0.4);
   },
 };

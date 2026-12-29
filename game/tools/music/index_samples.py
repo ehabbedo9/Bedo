@@ -32,6 +32,7 @@ SETS = {
  "timp":   (C+"Membranophones/Struck Membranophones/Timpani 1/Hit/*.wav", r"Timpani(\d)_Hit_(v\d)", ["v2","v3","v4"], (34,62)),
  "timp_r": (C+"Membranophones/Struck Membranophones/Timpani 1/Roll/*.wav", r"Timpani(\d)_Roll_(v\d)", ["v2","v3","v4","v5"], (34,62)),
 }
+KETTLE = {1:(40.8,43),2:(46,48.2),3:(48.6,50.2),4:(51.5,53),5:(54,55.4)}                      # where the principal mode of each timpano lies
 PC = {"C":0,"D":2,"E":4,"F":5,"G":7,"A":9,"B":11}
 def pc(n): return (PC[n[0]] + (n[1:]=="#") - (n[1:]=="b")) % 12
 def hz(m): return 440*2**((m-69)/12)
@@ -82,7 +83,7 @@ def one(a):
     best = None
     if inst.startswith("timp"):
         n=1<<18; S=np.abs(np.fft.rfft(seg*np.hanning(len(seg)),n)); f=np.arange(len(S))*sr/n
-        w=(f>hz(mlo-1))&(f<hz(mhi+1)); F0=f[w][np.argmax(S[w])]; conf=1
+        lo,hi=KETTLE[int(note)]; w=(f>hz(lo))&(f<hz(hi)); F0=float((f[w]*S[w]**2).sum()/(S[w]**2).sum()); conf=1     # the fifth above is often louder: listen for the principal tone
     elif inst in ("glock","chime","glass"):          # inharmonic: strongest low partial near a candidate
         n=1<<18; S=np.abs(np.fft.rfft(seg*np.hanning(len(seg)),n)); f=np.arange(len(S))*sr/n
         sc=[]
@@ -111,8 +112,30 @@ def one(a):
       conf=round(conf,3),sr=sr,ch=x.shape[1],dur=round(len(m)/sr,3),on=round(on_t,3),at=round(at,3),end=round(end*.005,3),
       lev=lev,peak=float(np.abs(x).max()),tail=noise,dc=float(x.mean()))
 
+def octaves(rows):
+    """second opinion from the file name: within one struck instrument the naming convention is constant, so a
+    sample that disagrees with the others was mis-heard (very high strings) -> look for its peak where it belongs"""
+    name=lambda r: re.search(r"([A-G])([#b]?)(-?\d)", os.path.basename(r["file"])); out=[]
+    for inst in ("piano","harp","glock","chime"):
+        q=[r for r in rows if r["inst"]==inst]; want=[pc(name(r)[1]+name(r)[2])+12*(int(name(r)[3])+1) for r in q]
+        off=12*round(float(np.median([r["midi"]-w for r,w in zip(q,want)]))/12)
+        for r,w in zip(q,want):
+            if abs(r["midi"]-w-off)<.7: continue
+            x,sr=sf.read(os.path.join(ROOT,r["file"]),always_2d=True); a=int((r["on"]+.02)*sr); y=x[a:a+int(.8*sr)].mean(1); n=1<<18
+            S=np.abs(np.fft.rfft(y*np.hanning(len(y)),n)); f=np.arange(len(S))*sr/n; k=(f>hz(w+off-.7))&(f<hz(w+off+.7)); was=r["midi"]
+            r["midi"]=round(float(69+12*np.log2(f[k][np.argmax(S[k])]/440)),3); r["conf"]=1.; out.append((os.path.basename(r["file"]),was,r["midi"]))
+    for r in rows:                               # lowest piano strings: tune by the 2nd and 3rd partial, which is what the ear hears there
+        if r["inst"]!="piano" or r["midi"]>40: continue
+        x,sr=sf.read(os.path.join(ROOT,r["file"]),always_2d=True); a=int((r["on"]+.1)*sr); y=x[a:a+int(1.6*sr)].mean(1); n=1<<19
+        S=np.abs(np.fft.rfft(y*np.hanning(len(y)),n)); f=np.arange(len(S))*sr/n; d=[]
+        for h in (2,3):
+            c=1200*np.log2(np.maximum(f,1)/(hz(r["midi"])*h)); k=abs(c)<45; d.append(c[k][np.argmax(S[k])])
+        r["midi"]=round(r["midi"]+float(np.mean(d))/100,3); out.append((os.path.basename(r["file"]),"retuned %+.0f c"%np.mean(d),r["midi"]))
+    return out
+
 if __name__=="__main__":
     jobs=[(i,f.replace("\\","/")) for i,s in SETS.items() for f in sorted(glob.glob(s[0]))]
     with ProcessPoolExecutor(2) as ex: r=list(ex.map(one,jobs,chunksize=6))
+    print("re-heard:", *octaves(r), sep="\n  ")
     json.dump(r,open(sys.argv[1] if len(sys.argv)>1 else "index.json","w"))
     print(len(r))

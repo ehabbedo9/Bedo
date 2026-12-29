@@ -1,9 +1,9 @@
 import { V, put, to, BOOK, HEAVEN, T, stones } from './lib.js'; import { flame, glow, motes, flicker, mist, beam, bokeh } from '../engine/fx.js'; import { meadow } from '../engine/green.js';
 export default {
-  title: 'المذود', verse: 'وَأَضْجَعَتْهُ فِي الْمِذْوَدِ، إِذْ لَمْ يَكُنْ لَهُمَا مَوْضِعٌ فِي الْمَنْزِلِ.', ref: 'لوقا ٢: ٧', cast: ['shepherd', 'elder', 'mary_young', 'joseph'],
+  title: 'المذود', verse: 'وَأَضْجَعَتْهُ فِي الْمِذْوَدِ، إِذْ لَمْ يَكُنْ لَهُمَا مَوْضِعٌ فِي الْمَنْزِلِ.', ref: 'لوقا ٢: ٧', say: 'هذه الليلة حكاها لي راعٍ عجوز، وهو يبكي.', cast: ['shepherd', 'elder', 'mary_young', 'joseph'],
   async load({ stage: s }) {
     const w = { s }, sky = await s.sky('rogland_moonlit_night', { yaw: 2, gain: 0.2, tint: [0.74, 0.87, 1.13], sat: 0.42, env: 0.34, shadow: 0.55, moon: { dir: [-0.55, 0.75, 0.3], color: 0x9db8ff, power: 0.8 } });
-    const [camp, lie, stand, cave, baby] = await Promise.all([s.set('camp', { at: [0, 0, -1.9] }), s.set('sheep_lie'), s.set('sheep_stand'), s.set('stable', { baked: true }), s.set('baby', { rough: 0.8 })]);
+    const [camp, lie, stand, cave, baby] = await Promise.all([s.set('camp', { at: [0, 0, -1.9] }), s.set('sheep_lie'), s.set('sheep_stand'), s.set('stable', { baked: true }), s.set('baby', { rough: 0.85, color: 0xc4d0e0 })]);
     // ---- the cave, lit by itself
     camp.root.visible = lie.root.visible = stand.root.visible = false; sky.group.visible = false; baby.root.visible = false; w.room = s.roomLight([0, 1.1, -0.9], 1, false); sky.group.visible = camp.root.visible = lie.root.visible = stand.root.visible = true; cave.root.visible = false;
     baby.root.position.set(-0.02, 0.5, -1.62); baby.root.rotation.y = Math.PI / 2; baby.root.rotation.order = 'YXZ'; baby.root.rotation.x = 0.0;
@@ -34,12 +34,12 @@ export default {
     await d.say({ ...shep, gold: true }, 'لِنَذْهَبِ الْآنَ إِلَى بَيْتِ لَحْمٍ وَنَنْظُرْ هَذَا الْأَمْرَ الْوَاقِعَ الَّذِي أَعْلَمَنَا بِهِ الرَّبُّ', { ref: 'لوقا ٢: ١٥' });
     await d.blink(async () => { // ---- Bethlehem
       w.cave = true; [w.elder, w.shep].forEach((h) => (h.root.visible = false)); [...w.fireStuff, ...w.flock, ...w.stones].forEach((o) => (o.visible = false)); w.sky.disc.visible = false; w.den.root.visible = true; w.baby.root.visible = true; for (const h of [w.mary, w.joseph]) h.root.visible = true;
-      w.ray.forEach((b, i) => (b.u.k.value = i ? 0.22 : 0.30)); w.bk.u.k.value = 0.08; s.film.u.hazeC.value.set(1, 0.86, 0.68); s.film.u.leak.value = 0.35; s.soften(0.35, 0xffd9b0); w.den.u.tint.value.set(0.95, 1, 1.06); s.scene.environment = w.room; s.scene.environmentIntensity = 2.4; s.sun.intensity = 0; s.point([-1.35, 1.45, -1.75], 0xffcb98, 9, 8); s.point([-0.7, 1.0, 0.5], 0xffd0a0, 4.5, 6); s.light(V(-0.7, 0.8, 0.1), new T.Color(0xffd8b0), 1.2, 3); s.shadowFloor(0.07, 0.4, 3); s.keep(motes(70, [4, 2.2, 4], { k: 0.5, size: 0.009 })).position.set(0, 0.1, -1.2);
+      w.ray.forEach((b, i) => (b.u.k.value = i ? 0.42 : 0.55)); w.bk.u.k.value = 0.08; s.film.u.hazeC.value.set(1, 0.86, 0.68); s.film.u.leak.value = 0.35; s.soften(0.35, 0xffd9b0); w.den.u.tint.value.set(0.80, 0.97, 1.20); w.den.u.gain.value = 0.82; s.film.u.sat.value = 0.88; s.scene.environment = w.room; s.scene.environmentIntensity = 2.4; s.sun.intensity = 0; s.point([-1.35, 1.45, -1.75], 0xffdcbc, 7, 8); s.point([-0.7, 1.0, 0.5], 0xffe0c4, 4, 6); s.light(V(-0.7, 0.8, 0.1), new T.Color(0xffd8b0), 1.2, 3); s.shadowFloor(0.07, 0.4, 3); s.keep(motes(70, [4, 2.2, 4], { k: 0.5, size: 0.009 })).position.set(0, 0.1, -1.2);
       s.view([0.15, 1.3, 1.25], 0.06, -0.16, { limY: 1.1, limP: 0.5, fov: 48 }); w.mary.lookAt(w.baby.root); w.joseph.lookAt(w.baby.root); audio.mix({ room: 1, fire: 0.18, sheep: 0.25, night: 0.3 }, 1.5); audio.play('wonder');
     }, { min: 0.9, lines: [{ who: { n: '' }, text: 'ركضنا، والقمر معنا.', look: false, after: 0.8 }] });
     await d.wait(1.6); await d.say(BOOK, 'وَوَجَدُوا مَرْيَمَ وَيُوسُفَ وَالطِّفْلَ مُضْجَعًا فِي الْمِذْوَدِ.', { ref: 'لوقا ٢: ١٦' });
     await d.seek([{ at: w.joseph, label: 'يوسف', see: () => d.think('رجل متعب. لم يجلس منذ دخلنا.') }, { at: w.mary, label: 'مريم', see: () => d.think('لم تسألنا من نحن. ابتسمت وأفسحت لنا مكانًا.') }]);
-    await d.tap({ at: V(0.0, 0.62, -1.6), label: 'الطفل' }); const p0 = s.eye.p.clone(); s.focus(V(-0.02, 0.56, -1.62), 1.6); audio.mix({ room: 1 }, 3); await d.tween(4, (k) => s.eye.p.lerpVectors(p0, V(0.2, 1.2, -0.72), k)); await d.think('طفل مُقمَّط في مذود. كما قيل لنا تمامًا.');
+    await d.tap({ at: V(0.0, 0.62, -1.6), label: 'الطفل' }); const p0 = s.eye.p.clone(); s.focus(V(-0.02, 0.56, -1.62), 1.6); audio.mix({ room: 1 }, 3); await d.tween(4, (k) => s.eye.p.lerpVectors(p0, V(0.2, 1.2, -0.72), k)); await d.think('طفل مُقمَّط في مذود. كما قيل لنا تمامًا.'); d.keep('s1');
     w.mary.lookAt(s.cam); await d.say(BOOK, 'وَأَمَّا مَرْيَمُ فَكَانَتْ تَحْفَظُ جَمِيعَ هَذَا الْكَلَامِ مُتَفَكِّرَةً بِهِ فِي قَلْبِهَا.', { ref: 'لوقا ٢: ١٩' }); w.mary.lookAt(w.baby.root);
     await d.blink(null, { hint: 'أبقِ عينيك مفتوحتين ما شئت، ثم ارمِش', lines: [{ who: { n: '' }, text: 'لا أريد أن أرمش. أعرف أن الرمشة ستأخذني من هنا.', look: false, after: 2.5 }, { who: { n: '' }, text: 'نسيتُ أشياء كثيرة في عمري. لم أنسَ هذا الوجه.', look: false, after: 2.5 }] }); await d.fade(1, 0.4);
   },

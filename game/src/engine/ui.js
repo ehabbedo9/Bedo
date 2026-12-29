@@ -22,7 +22,7 @@ export class UI {
       if (out) { const a = this.stage.angles(p.at), e = this.stage.eye; let dy = a.yaw - e.yaw - e.dy; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const dp = a.pitch - e.pitch - e.dp, ang = Math.atan2(-dp, -dy); const cx = W / 2, cy = H / 2, k = Math.min((cx - mx) / Math.max(1e-3, Math.abs(Math.cos(ang))), (cy - my) / Math.max(1e-3, Math.abs(Math.sin(ang)))); x = cx + Math.cos(ang) * k; y = cy + Math.sin(ang) * k; rot = ang; }
       p.b.classList.toggle('out', out); p.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; if (out) p.b.firstChild.style.transform = `rotate(${rot.toFixed(3)}rad)`; else p.b.firstChild.style.transform = ''; p.r.style.strokeDasharray = `${Math.min(1, p.k)} 1`; p.b.style.opacity = this.lid > 0.5 ? 0 : 1; }
   }
-  card(s) { const c = this.e.card; $('small', c).textContent = s.n ? `المشهد ${num(s.n)}` : ''; $('h2', c).textContent = s.title; $('p', c).textContent = s.verse ?? ''; $('i', c).textContent = s.ref ?? ''; c.hidden = false; c.style.opacity = 1; this.load(0); }
+  card(s) { const c = this.e.card; $('small', c).textContent = s.label ?? (s.n ? `المشهد ${num(s.n)}` : ''); const q = $('q', c); q.textContent = s.say ?? ''; q.classList.toggle('on', !!s.say); $('h2', c).textContent = s.title; $('p', c).textContent = s.verse ?? ''; $('i', c).textContent = s.ref ?? ''; c.hidden = false; c.style.opacity = 1; this.load(0); }
   load(k) { $('.load span', this.e.card).style.width = `${k * 100}%`; } async uncard() { this.e.card.style.opacity = 0; await new Promise((r) => setTimeout(r, 900)); this.e.card.hidden = true; }
   reset() { this.line(null); this.hint(null); this.eye(null); this.points([]); this.e.acts.textContent = ''; }
 }

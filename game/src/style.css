@@ -13,6 +13,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #sub.on{opacity:1}
 #sub b{display:block;font-weight:400;font-size:calc(var(--fs)*var(--k)*.66);line-height:1.3;margin-bottom:.28em;color:var(--dim)}
 #sub p{font-size:calc(var(--fs)*var(--k));line-height:1.62;max-width:34em;margin:0 auto;text-wrap:balance}
+#sub p span{opacity:.0;transition:opacity .42s ease-out}
+#sub p span.on{opacity:1}
 #sub i{display:block;font-style:normal;font-size:calc(var(--fs)*var(--k)*.56);line-height:1.4;color:var(--dim)}
 #sub.gold p{color:#ffe0a6}
 #sub.gold b{color:var(--gold)}

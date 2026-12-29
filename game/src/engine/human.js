@@ -1,87 +1,16 @@
 import * as T from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
-import { growBeard, beardMaterial } from './beard.js';
+import { skinMaterial, eyeMaterial, hairMaterial, clothMaterial, who } from './looks.js';
 
 const V = () => new T.Vector3(), Q = () => new T.Quaternion();
 const a = V(), b = V(), c = V(), d = V(), e = V(), q0 = Q(), q1 = Q(), q2 = Q();
-const HEX = (h) => new T.Color(h);
-
-// ---------- materials ----------
-// Light that wraps red-first around the terminator: a cheap stand-in for scattering under skin.
-function skinMaterial(src, o) {
-  const m = src.clone();
-  m.roughness = o.skinRough ?? 0.56; m.color = HEX(o.skin ?? 0xffffff); m.normalScale = new T.Vector2(0.7, 0.7); m.envMapIntensity = 0.85;
-  m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', T.ShaderChunk.lights_physical_pars_fragment.replace(
-      'reflectedLight.directDiffuse += irradiance * diffuseBRDF',
-      'vec3 wrapNL = clamp( ( vec3( dot( geometryNormal, directLight.direction ) ) + vec3( .22, .07, .04 ) ) / vec3( 1.22, 1.07, 1.04 ), 0., 1. ); reflectedLight.directDiffuse += wrapNL * directLight.color * diffuseBRDF'));
-  };
-  m.customProgramCacheKey = () => 'skin';
-  return m;
-}
-function hairMaterial(src, o) {
-  const m = src.clone();
-  m.transparent = false; m.alphaTest = 0.42; m.alphaToCoverage = true; m.side = T.DoubleSide; m.roughness = 0.82; m.envMapIntensity = 0.45; m.color = HEX(o.hair ?? 0xffffff);
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= vec3( .4, .33, .27 ); reflectedLight.indirectSpecular *= .35;').replace('#include <alphatest_fragment>', 'if ( vMapUv.x > .75 && vMapUv.y > .5 ) diffuseColor.a *= .52; else if ( vMapUv.x > .5 && vMapUv.y > .5 ) diffuseColor.a *= .86;\ndiffuseColor.a = clamp( ( diffuseColor.a - .42 ) / max( fwidth( diffuseColor.a ), .001 ) + .5, 0., 1. );\nif ( diffuseColor.a < .02 ) discard;'); }; m.customProgramCacheKey = () => 'hair2';
-  return m;
-}
-// One draw call for robe, mantle, belt and metal. Vertex colour: r = fold shading, g = which piece, b = hem dust.
-function clothMaterial(o, tex) {
-  const m = new T.MeshStandardMaterial({ map: tex.linen, normalMap: tex.linenN, roughness: 1, side: T.DoubleSide, vertexColors: true, envMapIntensity: 0.8 });
-  m.normalScale = new T.Vector2(0.55, 0.55);
-  const u = {
-    cRobe: { value: HEX(o.robe ?? 0xb7a27e) }, cMantle: { value: HEX(o.mantle ?? 0x7a4a36) }, cBelt: { value: HEX(o.belt ?? 0x4a2f1c) }, cMetal: { value: HEX(o.metal ?? 0x6b6257) },
-    stripe: { value: o.stripe ?? 0 }, dust: { value: HEX(o.dust ?? 0x9c8163) }, dustK: { value: o.dustK ?? 0.55 }, wet: { value: 0 },
-  };
-  m.userData.u = u;
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform vec3 cRobe, cMantle, cBelt, cMetal, dust; uniform float stripe, dustK, wet; float metalK, fold;')
-      .replace('#include <map_fragment>', `
-        vec3 pc = vColor.rgb; float part = floor( pc.g * 4. + .5 ); fold = pc.r;
-        vec3 weave = texture2D( map, vMapUv * 9. ).rgb; float slub = texture2D( map, vMapUv * vec2( 1.7, 2.3 ) ).g;
-        vec3 base = part < .5 ? cRobe : part < 1.5 ? cMantle : part < 2.5 ? cBelt : cMetal;
-        metalK = step( 2.5, part ); if ( metalK > .5 ) { float by = fract( vRest.y * 17. ); base *= vRest.y < 1.5 ? mix( .3, 1., smoothstep( .02, .14, by ) * smoothstep( 1., .93, by ) ) : 1.; }
-        if ( part > .5 && part < 1.5 && stripe > 0. ) { float sx = smoothstep( .35, .5, abs( fract( vRest.x * 9. + vRest.z * 3. ) - .5 ) ); base = mix( base, cRobe * .8, sx * stripe ); }
-        vec3 cl = base * mix( weave * 1.5 * mix( .8, 1.12, slub ), vec3( .8 + .4 * slub ), metalK );
-        cl *= mix( .42, 1.06, fold * fold );
-        cl = mix( cl, dust * .8, pc.b * dustK * ( .55 + .9 * slub ) );
-        float wl = smoothstep( wet + .06, wet - .06, vRest.y ) * step( .001, wet ); cl *= mix( 1., .58, wl );
-        if ( ! gl_FrontFacing ) cl *= .5; diffuseColor.rgb = cl;`)
-      .replace('#include <color_fragment>', '')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( .96, .80, wl ), .5 + .3 * weave.g, metalK );')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalK * .85;')
-      .replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replace(/vNormalMapUv/g, '( vNormalMapUv * 9. )'))
-      // soft fuzz at grazing angles, as on wool and coarse linen
-      .replace('#include <opaque_fragment>', 'float fz = pow( 1. - abs( dot( normalize( vViewPosition ), normal ) ), 3. ); outgoingLight += ( 1. - metalK ) * fz * .10 * diffuseColor.rgb * ( irradianceFuzz() );\n#include <opaque_fragment>')
-      .replace('void main() {', 'vec3 irradianceFuzz() { return ambientLightColor + vec3( .8 ); }\nvoid main() {');
-  };
-  m.customProgramCacheKey = () => 'cloth5';
-  return m;
-}
 
 // ---------- once per loaded character ----------
-// A veil hangs from the head but rests on the back and hips; weighting it to the chest alone made it stick out like a board when someone kneels.
 export function prepare(scene, name) {
-  scene.traverse((n) => {
-    if (!n.isSkinnedMesh || n.material.name.replace(/[.\d_]+$/, '') !== 'Cloth' || n.geometry.userData.veil) return; const g = n.geometry, B = n.skeleton.bones, id = (k) => B.findIndex((b) => b.name === k), P = g.attributes.position, S = g.attributes.skinIndex, W = g.attributes.skinWeight, C = g.attributes.color, head = id('Head'), sp = id('Spine1'), chain = ['Spine1', 'Spine', 'LowerBack', 'Hips'].map(id);
-    const inv = n.skeleton.boneInverses.map((m) => new T.Matrix4().copy(m).invert().elements[13]), Y = chain.map((k) => inv[k]); Y[0] = inv[id('Neck')] - 0.06; let count = 0; const si = new Uint16Array(P.count * 4), sw = new Float32Array(P.count * 4);
-    for (let i = 0; i < P.count; i++) { let only = Math.floor(C.getY(i) * 4 + 0.5) === 1; for (let c = 0; c < 4; c++) { si[i * 4 + c] = S.getComponent(i, c); sw[i * 4 + c] = W.getComponent(i, c); if (sw[i * 4 + c] > 0.01 && si[i * 4 + c] !== head && si[i * 4 + c] !== sp) only = false; }
-      const y = P.getY(i); if (!only || y > Y[0]) continue; count++; let k = 0; while (k < 2 && y < Y[k + 1]) k++; const f = T.MathUtils.clamp((Y[k] - y) / (Y[k] - Y[k + 1]), 0, 1); si.set([chain[k], chain[k + 1], 0, 0], i * 4); sw.set([1 - f, f, 0, 0], i * 4); }
-    if (count > 40) { g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); } g.userData.veil = true;
-  });
-  scene.traverse((n) => { // short hair sits a little proud of the skull, and a mantle a little proud of the robe, so neither shows through the other
-    if (!n.isSkinnedMesh || n.geometry.userData.proud) return; const k = n.material.name.replace(/[.\d_]+$/, ''), g = n.geometry, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, U = g.attributes.uv, a = new T.Vector3(), b = new T.Vector3(); g.userData.proud = true;
-    if (k === 'Hair' && SHORT[name.replace('_lo', '')]) { const c = new T.Vector3(); let m = 0; for (let i = 0; i < P.count; i++) if (U.getX(i) < 0.5) { c.add(a.fromBufferAttribute(P, i)); m++; } c.divideScalar(m); c.y -= 0.03; for (let i = 0; i < P.count; i++) if (U.getX(i) < 0.5) { a.fromBufferAttribute(P, i); b.copy(a).sub(c).normalize(); a.addScaledVector(b, SHORT[name.replace('_lo', '')]); P.setXYZ(i, a.x, a.y, a.z); } P.needsUpdate = true; }
-    if (k === 'Cloth') { for (let i = 0; i < P.count; i++) if (Math.floor(C.getY(i) * 4 + 0.5) === 1) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(N, i); a.addScaledVector(b, 0.011); P.setXYZ(i, a.x, a.y, a.z); } P.needsUpdate = true; }
-  });
-  growBeard(scene, name);
+  scene.traverse((n) => { if (!n.isSkinnedMesh) return; n.userData.kind = n.material.name.replace(/[.\d_]+$/, ''); if (n.userData.kind === 'Cloth') n.material.normalMap.anisotropy = 4; });
+  scene.userData.who = name;
 }
-const SHORT = { peter: 0.011, judas: 0.004, soldier: 0.003, boy: 0.003 };
-
 // ---------- people ----------
 const CROSSFADE = 0.45;
 export class Human {
@@ -90,12 +19,11 @@ export class Human {
     this.body.traverse((n) => {
       if (n.isBone) this.bones[n.name] = n;
       if (!n.isMesh) return;
-      const k = n.material.name.replace(/[.\d_]+$/, '');
-      n.material = k === 'Skin' ? skinMaterial(n.material, o) : k === 'Hair' ? hairMaterial(n.material, o) : k === 'Cloth' ? clothMaterial(o, tex) : k === 'Beard' ? beardMaterial(n.userData.rgb) : n.material;
-      if (k === 'Eyes') { n.material = n.material.clone(); n.material.roughness = 0.12; n.material.envMapIntensity = 1.2; }
-      if (k === 'Cloth') this.cloth = n.material; if (k === 'Beard') this.beard = n;
-      n.castShadow = k !== 'Eyes' && k !== 'Beard'; n.receiveShadow = true;
-      if (k === 'Hair') n.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: n.material.map, alphaTest: 0.42 });
+      const k = n.userData.kind, name = gltf.scene.userData.who;
+      n.material = k === 'Skin' ? skinMaterial(name, tex, o) : k === 'Hair' ? hairMaterial(name, tex, o) : k === 'Cloth' ? clothMaterial(o, tex, n.material.normalMap) : eyeMaterial(tex);
+      if (k === 'Cloth') this.cloth = n.material; if (k === 'Skin') this.skin = n.material;
+      n.castShadow = k !== 'Eyes'; n.receiveShadow = true;
+      if (k === 'Hair') n.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex.hair, alphaTest: 0.35, side: T.DoubleSide });
       if (n.morphTargetDictionary) (this.morphs ??= []).push(n);
       n.boundingSphere = new T.Sphere(new T.Vector3(0, 0.9, 0), 1.7); n.computeBoundingSphere = () => {};
       this.meshes.push(n);
@@ -105,7 +33,7 @@ export class Human {
     this.hipY = this.bones.Hips.position.y; this.restHip = this.bones.Hips.position.clone();
     this.headRest = this.bones.Head.getWorldQuaternion(Q()).invert();
     this.mixer = new T.AnimationMixer(this.body); this.acts = {}; this.moves = moves;
-    this.face = { blink: 0, talk: 0, sorrow: o.sorrow ?? 0, smile: o.smile ?? 0 };
+    this.face = { blink: 0, talk: 0, sorrow: o.sorrow ?? 0, smile: o.smile ?? (gltf.scene.userData.who === 'jesus' ? 0.18 : 0) };
     this.nextBlink = 1 + Math.random() * 4; this.blinkT = -1; this.talking = 0; this.phase = Math.random() * 10;
     this.look = { at: null, k: 0, want: 0, p: V() }; this.arms = { Left: null, Right: null }; this.lean = 0; this.nod = 0; this.tuck = o.tuck ?? 0.13; this.fix = [];
     if (o.scale) this.body.scale.setScalar(o.scale);
@@ -134,7 +62,8 @@ export class Human {
   // target in the body's own space: x = to its left, y = up, z = forward
   arm(side, p, w = 1, pole) { this.arms[side] = p ? { p: new T.Vector3(...p), w: this.arms[side]?.w ?? 0, want: w, pole: pole && new T.Vector3(...pole) } : this.arms[side] && { ...this.arms[side], want: 0 }; return this; }
   headPos(out = V()) { return this.bones.Head.getWorldPosition(out).add(d.set(0, 0.07, 0)); }
-  say(sec) { this.talking = Math.max(this.talking, sec); }
+  // open(): how far the mouth is open right now, read from the recording; without one the lips move by themselves.
+  speak(open, sec) { this.talking = sec; this.mouth = open; }
   // walk in a straight line to a point; resolves on arrival
   walkTo(x, z, { speed = 1, stop = 'Clasp', face } = {}) {
     this.play('Walk', 0.35, undefined, speed);
@@ -181,8 +110,9 @@ export class Human {
     // face
     const F = this.face; this.nextBlink -= dt; if (this.nextBlink < 0) { this.blinkT = 0; this.nextBlink = 2 + Math.random() * 4.5; }
     let bl = F.blink; if (this.blinkT >= 0) { this.blinkT += dt; const u = this.blinkT / 0.2; bl = Math.max(bl, u < 1 ? Math.sin(Math.PI * u) : 0); if (u >= 1) this.blinkT = -1; }
-    this.talking = Math.max(0, this.talking - dt); const w = this.phase, tk = this.talking > 0 ? Math.max(0, 0.3 + 0.34 * Math.sin(w * 11.3) * Math.sin(w * 4.1 + 1) + 0.24 * Math.sin(w * 17.7)) : 0; F.talk += (tk - F.talk) * Math.min(1, dt * 16);
-    for (const m of this.morphs ?? []) { const D = m.morphTargetDictionary, I = m.morphTargetInfluences; I[D.blink] = bl; I[D.talk] = F.talk; I[D.sorrow] = F.sorrow; I[D.smile] = F.smile; }
+    this.talking = Math.max(0, this.talking - dt); const w = this.phase, tk = this.talking > 0 ? this.mouth ? this.mouth() * 0.74 : Math.max(0, 0.3 + 0.34 * Math.sin(w * 11.3) * Math.sin(w * 4.1 + 1) + 0.24 * Math.sin(w * 17.7)) : 0; F.talk += (tk - F.talk) * Math.min(1, dt * 16); this.lip = this.talking > 0 ? (this.lip ?? 0) + (Math.max(0, Math.sin(w * 5.3) * Math.sin(w * 2.1 + 2)) * 0.7 - (this.lip ?? 0)) * Math.min(1, dt * 10) : (this.lip ?? 0) * Math.max(0, 1 - dt * 8);
+    if (this.cloth) { const h = this.bones.Hips.getWorldPosition(a).y - this.root.getWorldPosition(b).y, k = T.MathUtils.clamp((0.86 - h / (this.hipY * (this.o.scale ?? 1))) / 0.26, 0, 1); this.cloth.userData.u.lap.value = k; }
+    for (const m of this.morphs ?? []) { const D = m.morphTargetDictionary, I = m.morphTargetInfluences; I[D.blink] = Math.max(bl, 0.09); I[D.talk] = F.talk; I[D.round] = this.lip; I[D.sorrow] = F.sorrow; I[D.smile] = F.smile; }
   }
   // two-bone reach
   reach(s, A) {

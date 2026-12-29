@@ -1,0 +1,160 @@
+{
+ "title": {
+  "file": "title.mp3",
+  "dur": 85.58,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -20.4,
+  "peakAt": 56.3
+ },
+ "night": {
+  "file": "night.mp3",
+  "dur": 89.07,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -20.9,
+  "peakAt": 62.3
+ },
+ "wonder": {
+  "file": "wonder.mp3",
+  "dur": 96.03,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -19.9,
+  "peakAt": 63.6
+ },
+ "river": {
+  "file": "river.mp3",
+  "dur": 91.7,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -20.4,
+  "peakAt": 72.6
+ },
+ "storm": {
+  "file": "storm.mp3",
+  "dur": 71.97,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -17.9,
+  "peakAt": 47.0
+ },
+ "calm": {
+  "file": "calm.mp3",
+  "dur": 82.43,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -22.4,
+  "peakAt": 41.6
+ },
+ "hill": {
+  "file": "hill.mp3",
+  "dur": 102.84,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -19.9,
+  "peakAt": 78.0
+ },
+ "dark": {
+  "file": "dark.mp3",
+  "dur": 81.48,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -22.4,
+  "peakAt": 54.0
+ },
+ "light": {
+  "file": "light.mp3",
+  "dur": 87.42,
+  "loop": true,
+  "loopIn": 4.18,
+  "lufs": -16.9,
+  "peakAt": 29.6
+ },
+ "supper": {
+  "file": "supper.mp3",
+  "dur": 112.22,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -20.4,
+  "peakAt": 56.7
+ },
+ "garden": {
+  "file": "garden.mp3",
+  "dur": 104.2,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -20.9,
+  "peakAt": 60.0
+ },
+ "cross": {
+  "file": "cross.mp3",
+  "dur": 110.53,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -20.9,
+  "peakAt": 58.5
+ },
+ "lament": {
+  "file": "lament.mp3",
+  "dur": 72.95,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -21.9,
+  "peakAt": 49.3
+ },
+ "dawn": {
+  "file": "dawn.mp3",
+  "dur": 99.1,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -16.9,
+  "peakAt": 55.9
+ },
+ "shore": {
+  "file": "shore.mp3",
+  "dur": 100.94,
+  "loop": true,
+  "loopIn": 0.0,
+  "lufs": -19.9,
+  "peakAt": 54.7
+ },
+ "finale": {
+  "file": "finale.mp3",
+  "dur": 128.45,
+  "loop": false,
+  "loopIn": 0.0,
+  "lufs": -16.9,
+  "peakAt": 90.9
+ },
+ "stings": {
+  "blink1": {
+   "file": "sting_blink1.mp3",
+   "dur": 4.45
+  },
+  "blink2": {
+   "file": "sting_blink2.mp3",
+   "dur": 4.43
+  },
+  "blink3": {
+   "file": "sting_blink3.mp3",
+   "dur": 4.43
+  },
+  "blink4": {
+   "file": "sting_blink4.mp3",
+   "dur": 4.46
+  },
+  "memory": {
+   "file": "sting_memory.mp3",
+   "dur": 5.79
+  },
+  "open": {
+   "file": "sting_open.mp3",
+   "dur": 5.81
+  },
+  "low": {
+   "file": "sting_low.mp3",
+   "dur": 6.17
+  }
+ }
+}

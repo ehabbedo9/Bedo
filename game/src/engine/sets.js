@@ -6,11 +6,11 @@ const tex = async (url, srgb, aniso = 4) => { const t = await tl.loadAsync(url);
 const INV = 'vec3 invFilm( vec3 y ){ y = min( y, vec3( .985 ) ); vec3 a = 2.51 - 2.43*y, b = .03 - .59*y, c = -.14*y; return ( -b + sqrt( max( b*b - 4.*a*c, 0. ) ) ) / ( 2.*a ); }';
 export async function loadSet(L, base, name, { baked = false, rough = 0.93, color = 0xffffff, env = 0.8 } = {}) {
   const [g, map, nor] = await Promise.all([L.loadAsync(`${base}${name}.glb`), tex(`${base}${name}.webp`, true), baked ? null : tex(`${base}${name}_n.webp`, false, 2)]);
-  let mat; const u = { gain: { value: 1 }, flick: { value: 0 } };
+  let mat; const u = { gain: { value: 1 }, flick: { value: 0 }, tint: { value: new T.Vector3(1, 1, 1) } };
   if (baked) {
     mat = new T.MeshBasicMaterial({ map, side: T.DoubleSide, toneMapped: false });
-    mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float gain, flick; ${INV}\nvoid main() {`).replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = invFilm( diffuseColor.rgb ); float warm = clamp( ( diffuseColor.r - diffuseColor.b ) * 4., 0., 1. ); diffuseColor.rgb *= gain * ( 1. + flick * warm );'); };
-    mat.customProgramCacheKey = () => 'baked';
+    mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float gain, flick; uniform vec3 tint; ${INV}\nvoid main() {`).replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = invFilm( diffuseColor.rgb ); float warm = clamp( ( diffuseColor.r - diffuseColor.b ) * 4., 0., 1. ); diffuseColor.rgb *= gain * tint * ( 1. + flick * warm );'); };
+    mat.customProgramCacheKey = () => 'baked2';
   } else mat = new T.MeshStandardMaterial({ map, normalMap: nor, roughness: rough, color, envMapIntensity: env, side: T.DoubleSide });
   mat.userData.u = u; const root = new T.Group(); root.name = name; const extra = [];
   g.scene.updateMatrixWorld(true);

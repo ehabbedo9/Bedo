@@ -4,7 +4,9 @@ const PT = '<svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="25"/
 // Everything drawn over the picture. It never blocks a drag: only real buttons take touches.
 export class UI {
   constructor(stage) { this.stage = stage; this.e = { sub: $('#sub'), eye: $('#eye'), ring: $('#eye .ring'), hint: $('#hint'), pts: $('#points'), shade: $('#shade'), card: $('#card'), acts: $('#acts'), pause: $('#pause') }; this.list = []; this.eyeText = $('#eye span'); }
-  line(who, text, { gold, ref } = {}) { const s = this.e.sub; if (who === null) { s.classList.remove('on'); this.e.shade.classList.remove('on'); return; } $('b', s).textContent = who; $('p', s).textContent = text; $('i', s).textContent = ref ?? ''; s.className = 'on' + (gold ? ' gold' : who ? '' : ' inner'); this.e.shade.classList.add('on'); }
+  line(who, text, { gold, ref, spoken } = {}) { const s = this.e.sub; if (who === null) { s.classList.remove('on'); this.e.shade.classList.remove('on'); return; } $('b', s).textContent = who; const p = $('p', s); this.words = spoken ? text.split(/\s+/).map((w) => Object.assign(document.createElement('span'), { textContent: w })) : null; if (spoken) p.replaceChildren(...this.words.flatMap((w) => [w, ' '])); else p.textContent = text; this.at = 0; $('i', s).textContent = ref ?? ''; s.className = 'on' + (gold ? ' gold' : who ? '' : ' inner'); this.e.shade.classList.add('on'); }
+  // Words come up as they are spoken.
+  said(n) { while (this.words && this.at < n && this.at < this.words.length) this.words[this.at++].className = 'on'; }
   hint(t) { this.e.hint.classList.toggle('on', !!t); if (t) this.e.hint.textContent = t; }
   eye(mode, text) { const b = this.e.eye; b.classList.toggle('call', !!mode); if (text) this.eyeText.textContent = text; else if (mode === 'blink') this.eyeText.textContent = 'ارمِش'; if (!mode) this.ring(0); }
   ring(k) { this.e.ring.style.strokeDasharray = `${k} 1`; }

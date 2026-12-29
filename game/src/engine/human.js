@@ -112,9 +112,9 @@ export class Human {
     // face
     const F = this.face; this.nextBlink -= dt; if (this.nextBlink < 0) { this.blinkT = 0; this.nextBlink = 2 + Math.random() * 4.5; }
     let bl = F.blink; if (this.blinkT >= 0) { this.blinkT += dt; const u = this.blinkT / 0.2; bl = Math.max(bl, u < 1 ? Math.sin(Math.PI * u) : 0); if (u >= 1) this.blinkT = -1; }
-    this.talking = Math.max(0, this.talking - dt); const w = this.phase, tk = this.talking > 0 ? this.mouth ? this.mouth() * 0.74 : Math.max(0, 0.3 + 0.34 * Math.sin(w * 11.3) * Math.sin(w * 4.1 + 1) + 0.24 * Math.sin(w * 17.7)) : 0; F.talk += (tk - F.talk) * Math.min(1, dt * 16); this.lip = this.talking > 0 ? (this.lip ?? 0) + (Math.max(0, Math.sin(w * 5.3) * Math.sin(w * 2.1 + 2)) * 0.7 - (this.lip ?? 0)) * Math.min(1, dt * 10) : (this.lip ?? 0) * Math.max(0, 1 - dt * 8);
+    this.talking = Math.max(0, this.talking - dt); const w = this.phase, tk = this.talking > 0 ? this.mouth ? this.mouth() * 0.52 : Math.max(0, 0.3 + 0.34 * Math.sin(w * 11.3) * Math.sin(w * 4.1 + 1) + 0.24 * Math.sin(w * 17.7)) : 0; F.talk += (tk - F.talk) * Math.min(1, dt * 16); this.lip = this.talking > 0 ? (this.lip ?? 0) + (Math.max(0, Math.sin(w * 5.3) * Math.sin(w * 2.1 + 2)) * 0.7 - (this.lip ?? 0)) * Math.min(1, dt * 10) : (this.lip ?? 0) * Math.max(0, 1 - dt * 8);
     if (this.cloth) { const h = this.bones.Hips.getWorldPosition(a).y - this.root.getWorldPosition(b).y, k = T.MathUtils.clamp((0.86 - h / (this.hipY * (this.o.scale ?? 1))) / 0.26, 0, 1); this.cloth.userData.u.lap.value = k; }
-    for (const m of this.morphs ?? []) { const D = m.morphTargetDictionary, I = m.morphTargetInfluences; I[D.blink] = Math.max(bl, 0.09); I[D.talk] = F.talk; I[D.round] = this.lip; I[D.sorrow] = F.sorrow; I[D.smile] = F.smile; }
+    for (const m of this.morphs ?? []) { const D = m.morphTargetDictionary, I = m.morphTargetInfluences; I[D.blink] = Math.max(bl, 0.09); I[D.talk] = F.talk; I[D.round] = this.lip; I[D.sorrow] = F.sorrow; I[D.smile] = F.smile * (1 - 0.6 * Math.min(1, F.talk * 2)); }
   }
   // two-bone reach
   reach(s, A) {

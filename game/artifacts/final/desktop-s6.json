@@ -27,25 +27,25 @@
     },
     "alphaPixels": 4096,
     "variance": 244,
-    "colorBuckets": 239,
+    "colorBuckets": 218,
     "metrics": {
-      "colorBuckets": 279,
-      "colorEntropyBits": 6.75,
-      "edgeDensity": 0.241,
+      "colorBuckets": 258,
+      "colorEntropyBits": 6.55,
+      "edgeDensity": 0.218,
       "luminance": {
-        "mean": 76.7,
-        "p5": 19.3,
-        "p95": 166.4,
-        "contrast": 147.1
+        "mean": 80.3,
+        "p5": 22.8,
+        "p95": 168.1,
+        "contrast": 145.3
       },
-      "dominantColorShare": 0.038,
-      "nonBackgroundShare": 0.962
+      "dominantColorShare": 0.037,
+      "nonBackgroundShare": 0.963
     },
     "renderBudget": null,
     "diagnostics": {
       "scene": 5,
-      "tris": 334731,
-      "calls": 70,
+      "tris": 330211,
+      "calls": 68,
       "textures": 96,
       "geometries": 46,
       "dpr": 1,

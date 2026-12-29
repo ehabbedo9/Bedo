@@ -17,3 +17,5 @@ at('7d', look=dict(exposure=.72, tint=[.92, .96, 1.08])) # the sky came out too 
 at('6f', None, (.476, .7)); at('7e', None, (.5, .36)); at('8c', None, (.495, .36)); at('8d', None, (.318, .74)); at('aa', None, (.36, .3)); at('ab', None, (.5, .8))
 at('8b', look=dict(exposure=.78, sat=.82, tint=[.95, .98, 1.05])); at('8e', look=dict(exposure=.5, sat=.7, tint=[.92, .97, 1.08])) # one day, one weather
 at('3f', z=1.0)
+at('3f', (.29, .45), min=.5)
+for n, w in dict([('1a', .58), ('1c', .52), ('1d', .6), ('1g', .52), ('2e', .52), ('4a', .6), ('6b', .56), ('7g', .54), ('7k', .64), ('8g', .54), ('9c', .58)]).items(): POINTS[n]['min'] = w # on a phone held upright, at least this much of the width is shown

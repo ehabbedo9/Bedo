@@ -64,7 +64,7 @@ export class Engine {
     const s = Math.min(dpr, Math.sqrt(LEVELS[this.level].px / (w * h))); this.W = this.cv.width = Math.max(2, Math.round(w * s)); this.H = this.cv.height = Math.max(2, Math.round(h * s)); this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
     for (const f of this.fb) { gl.deleteFramebuffer(f.f); gl.deleteTexture(f.t); } const mk = (a, b) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, a, b, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); this.par(gl.LINEAR, gl.CLAMP_TO_EDGE); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { f, t, w: a, h: b }; };
     const q = k => [Math.max(2, this.W >> k), Math.max(2, this.H >> k)]; this.fb = [mk(this.W, this.H), mk(...q(2)), mk(...q(3)), mk(...q(4)), mk(...q(5)), mk(...q(1)), mk(...q(4))];
-    const asp = w / h; this.VH = asp >= 1.25 ? 1000 : 1250 / asp; this.VW = this.VH * asp;
+    const asp = w / h; this.VH = asp >= 1.25 ? 1400 : 1600 / asp; this.VW = this.VH * asp;
   }
   par(f, wr) { const gl = this.gl; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wr); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wr); }
   texture(img, mip = true) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); this.par(mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.CLAMP_TO_EDGE); if (mip) gl.generateMipmap(gl.TEXTURE_2D); return { t, w: img.width, h: img.height }; }

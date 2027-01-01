@@ -62,11 +62,13 @@ h1,h2,p,ul{margin:0;padding:0}
 .touch.on{transform:scale(.9);background:rgba(255,190,230,.5)}
 #jumpb{left:calc(env(safe-area-inset-left) + 22px)}
 #dashb{right:calc(env(safe-area-inset-right) + 22px);background:conic-gradient(rgba(255,170,215,.6) calc(var(--c,1)*360deg),rgba(52,20,78,.34) 0)}
-@media(hover:hover) and (pointer:fine){.touch{display:none}}
+#boostb{right:calc(env(safe-area-inset-right) + 22px + var(--u)*4.7);padding:0;pointer-events:auto;touch-action:none;background:conic-gradient(rgba(255,214,110,.75) calc(var(--c,0)*360deg),rgba(52,20,78,.34) 0);opacity:.75}
+#boostb.ready{opacity:1;color:#3a0f45;text-shadow:none;background:conic-gradient(#ffe79a calc(var(--c,0)*360deg),rgba(255,160,215,.75) 0);box-shadow:inset 0 0 0 3px #fff,0 0 30px #ffd27a;animation:go .5s infinite alternate}
+@media(hover:hover) and (pointer:fine){.touch:not(#boostb){display:none}#boostb{right:calc(env(safe-area-inset-right) + 22px)}}
 #toast,#shout,#evo{position:absolute;left:50%;transform:translateX(-50%);opacity:0;text-align:center;white-space:nowrap;text-shadow:0 0 22px rgba(255,130,205,.95),0 3px 10px rgba(40,0,60,.9)}
 #toast{top:27%}#tt{display:block;font-weight:700;font-size:calc(var(--u)*2.3);line-height:1.3}#ts{font-size:calc(var(--u)*1)}
 #shout{top:50%;font-weight:700;font-size:calc(var(--u)*1.7);color:var(--gold)}
-#evo{top:24%}#en{display:block;font-weight:700;font-size:clamp(38px,11.5vmin,104px);line-height:1.3}#es{display:block;font-size:calc(var(--u)*1.1)}#ew{display:block;color:var(--gold);font-size:calc(var(--u)*1)}
+#evo{top:24%;width:min(94vw,900px);white-space:normal}#en{display:block;font-weight:700;font-size:clamp(38px,11.5vmin,104px);line-height:1.3}#es{display:block;font-size:calc(var(--u)*1.1)}#ew{display:block;color:var(--gold);font-size:calc(var(--u)*1)}
 #toast.on{animation:show 2.3s both}#shout.on{animation:show 1s both}#evo.on{animation:big 2.6s both}
 /* choosing and ending */
 body[data-s=cards] #hud{opacity:0}
@@ -80,7 +82,7 @@ body[data-s=cards] #hud{opacity:0}
 #over{background:linear-gradient(rgba(40,10,66,.72),rgba(28,6,50,.9));overflow-y:auto;justify-content:safe center}
 #over h2{font-size:calc(var(--u)*1.4);line-height:1.25}
 #os{font-weight:700;font-size:clamp(44px,13vmin,110px);line-height:1.05;text-shadow:0 0 34px rgba(255,140,210,.9)}
-#ob,#on{color:var(--gold)}#ob:empty,#on:empty{display:none}#ol{max-width:44ch}
+#or{font-weight:700;font-size:calc(var(--u)*1.25);line-height:1.3}#ot{max-width:44ch}#ot:empty{display:none}#ob,#on{color:var(--gold)}#ob:empty,#on:empty{display:none}#ol{max-width:44ch}
 .two{display:flex;gap:calc(var(--u)*1.6);align-items:center;justify-content:center;flex-wrap:wrap;width:min(1000px,100%)}
 .two>div{flex:1 1 300px;display:flex;flex-direction:column;align-items:center;gap:6px}
 #sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
@@ -92,6 +94,7 @@ body[data-s=cards] #hud{opacity:0}
 body[data-s=wait] #load{background:rgba(43,20,64,.6)}
 @keyframes show{0%{opacity:0;transform:translateX(-50%) scale(.5)}12%{opacity:1;transform:translateX(-50%) scale(1.12)}20%,78%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-22px)}}
 @keyframes big{0%{opacity:0;transform:translateX(-50%) scale(2.2)}14%{opacity:1;transform:translateX(-50%) scale(1)}80%{opacity:1;transform:translateX(-50%) scale(1.05)}100%{opacity:0;transform:translateX(-50%) scale(1.15)}}
+@keyframes go{to{transform:scale(1.1)}}
 @keyframes deal{from{opacity:0;transform:translateY(60px) rotate(-5deg)}}
 @keyframes ouch{20%,60%{transform:translateX(8px)}40%,80%{transform:translateX(-8px)}}
 @keyframes pulse{to{box-shadow:inset 0 0 0 1.5px #fff,0 0 20px #ffb0da}}
@@ -109,16 +112,16 @@ body[data-s=wait] #load{background:rgba(43,20,64,.6)}
   <div id="tl"><button class="round" id="pause" aria-label="وقفة"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="round snd" aria-label="الصوت"><svg viewBox="0 0 24 24"><path d=""/></svg></button></div>
   <div id="toast" role="status"><span id="tt"></span><span id="ts"></span></div><div id="shout"></div>
   <div id="evo"><span id="en"></span><span id="es"></span><span id="ew"></span></div>
-  <div class="touch" id="jumpb">نط</div><div class="touch" id="dashb">اندفاع</div>
+  <div class="touch" id="jumpb">نط</div><div class="touch" id="dashb">اندفاع</div><button class="touch" id="boostb">بوست</button>
 </div>
 <section class="scr" id="title" hidden>
   <h1>مُهرة الأحلام</h1><p id="tb"></p>
-  <div class="row" style="flex-direction:column"><div class="row"><button class="main" id="go">ادخل الحلم</button><button class="round snd" aria-label="الصوت"><svg viewBox="0 0 24 24"><path d=""/></svg></button></div><div class="row songs"><label class="soft song"><input type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav"><span>شغّل أغنيتك</span></label><button class="soft unsong" hidden>رجّع مزيكا اللعبة</button></div><p class="keys">شمال الشاشة نط، يمينها اندفاع. على الكمبيوتر: المسافة للنط، وسهم اليمين للاندفاع.</p></div>
+  <div class="row" style="flex-direction:column"><div class="row"><button class="main" id="go">ادخل الحلم</button><button class="round snd" aria-label="الصوت"><svg viewBox="0 0 24 24"><path d=""/></svg></button></div><div class="row songs"><label class="soft song"><input type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav"><span>شغّل أغنيتك</span></label><button class="soft unsong" hidden>رجّع مزيكا اللعبة</button></div><p class="keys">شمال الشاشة نط (طوّل الدوسة تعلى أكتر)، يمينها اندفاع. على الكمبيوتر: المسافة نط، سهم اليمين اندفاع، وC بوست.</p></div>
 </section>
 <section class="scr" id="cards" hidden><h2>اختار قوة جديدة</h2><div id="cl"></div></section>
 <section class="scr" id="stop" hidden><h2>الحلم واقف</h2><button class="main" id="res">كمّل</button><div class="row songs"><label class="soft song"><input type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav"><span>شغّل أغنيتك</span></label><button class="soft unsong" hidden>رجّع مزيكا اللعبة</button></div><button class="soft" id="quit">ارجع للبداية</button></section>
 <section class="scr" id="over" hidden>
-  <div class="two"><div><h2 id="oh"></h2><div id="os"></div><p id="ob"></p><div id="of"></div><p id="ol"></p><p id="on"></p><div class="row"><button class="main" id="again">تاني!</button><button class="soft" id="back">البداية</button></div></div>
+  <div class="two"><div><h2 id="oh"></h2><div id="os"></div><p id="or"></p><p id="ob"></p><div id="of"></div><p id="ol"></p><p id="ot"></p><p id="on"></p><div class="row"><button class="main" id="again">تاني!</button><button class="soft" id="back">البداية</button></div></div>
   <div><p id="wal"></p><div id="sl"></div></div></div>
 </section>
 <section class="scr" id="load"><p id="loadt">الحلم بيجهز…</p><div class="tube"><i id="bar"></i></div></section>

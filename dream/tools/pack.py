@@ -9,7 +9,7 @@ def job(n):
     im=Image.open(f'gen/{n}.png').convert('RGBA'); a=np.array(im); a[a[...,3]<10]=0
     if n=='i2':
         q=a[:544,1280:,3].astype(float); a[:544,1280:,3]=np.where(q<150,q*np.clip((q-40)/110,0,1)**1.3,q).astype(np.uint8)
-    if n in('b3','b5','b8'):
+    if n in('b3','b5','b8','b9','b10'):
         q=a[...,3].astype(float); lo,hi=(150,225) if n=='b5' else (165,235); a[...,3]=(255*np.clip((q-lo)/(hi-lo),0,1)).astype(np.uint8); a[a[...,3]==0]=0
     if n[0]=='b':
         L,c=nd.label(a[...,3]>40); z=nd.sum(np.ones(L.shape),L,np.arange(c+1)); a[z[L]<160]=np.where((a[...,3]>40)[...,None],0,a)[z[L]<160]
@@ -28,6 +28,7 @@ def job(n):
         for i in ims[r*3:r*3+3]: y=6+(H[0] if r else 0); o[y:y+i.shape[0],x:x+i.shape[1]]=i; out.append([x,y,i.shape[1],i.shape[0]]); x+=i.shape[1]+12
     sv(Image.fromarray(o),n); return n,[o.shape[1],o.shape[0]]+out
 if __name__=='__main__':
-    with PX(4) as ex: M=dict(ex.map(job,[f'{c}{w}' for w in range(1,7) for c in 'go']+['b%d'%b for b in range(1,9)]+['i1','i2','i3']))
+    with PX(4) as ex: M=dict(ex.map(job,sys.argv[1:] or [f'{c}{w}' for w in range(1,7) for c in 'go']+['b%d'%b for b in range(1,11)]+['i1','i2','i3']))
+    if sys.argv[1:]: M={**json.load(open(D+'map.json')),**M}
     json.dump(M,open(D+'map.json','w'),separators=(',',':'))
     for k,v in M.items(): print(k,v)

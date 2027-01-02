@@ -1,0 +1,230 @@
+{
+"title": {
+"file": "title.mp3",
+"piece": "golden-hour",
+"dur": 262.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -18,
+"peakAt": 248.0,
+"lra": 9.8,
+"in": 16
+},
+"home": {
+"file": "home.mp3",
+"piece": "hiraeth",
+"dur": 172.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -20.5,
+"peakAt": 155.0,
+"lra": 7.5
+},
+"night": {
+"file": "night.mp3",
+"piece": "adrift-among-infinite-stars",
+"dur": 200.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -20,
+"peakAt": 177.0,
+"lra": 11.9,
+"in": 8
+},
+"wonder": {
+"file": "wonder.mp3",
+"piece": "victor-lux",
+"dur": 202.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -16,
+"peakAt": 196.0,
+"lra": 6.4
+},
+"birth": {
+"file": "birth.mp3",
+"piece": "first-snow",
+"dur": 212.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -18.5,
+"peakAt": 169.5,
+"lra": 11.1,
+"in": 8
+},
+"river": {
+"file": "river.mp3",
+"piece": "there-was-a-time",
+"dur": 218.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -18.5,
+"peakAt": 182.5,
+"lra": 10.4
+},
+"storm": {
+"file": "storm.mp3",
+"piece": "uprising",
+"dur": 205.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -17,
+"peakAt": 161.5,
+"lra": 11.4,
+"in": 56
+},
+"calm": {
+"file": "calm.mp3",
+"piece": "cirrus",
+"dur": 181.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -19,
+"peakAt": 46.5,
+"lra": 10.2
+},
+"hill": {
+"file": "hill.mp3",
+"piece": "with-these-hands",
+"dur": 252.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -18.5,
+"peakAt": 216.0,
+"lra": 13.1,
+"in": 40
+},
+"dark": {
+"file": "dark.mp3",
+"piece": "unraveling",
+"dur": 168.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -21,
+"peakAt": 158.5,
+"lra": 14.1,
+"in": 24
+},
+"light": {
+"file": "light.mp3",
+"piece": "resolutions",
+"dur": 171.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -16.5,
+"peakAt": 117.0,
+"lra": 14.1
+},
+"supper": {
+"file": "supper.mp3",
+"piece": "at-the-end-of-all-things",
+"dur": 214.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -19.5,
+"peakAt": 155.5,
+"lra": 10.1,
+"in": 16
+},
+"garden": {
+"file": "garden.mp3",
+"piece": "the-long-dark",
+"dur": 203.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -20,
+"peakAt": 138.5,
+"lra": 11.9
+},
+"yard": {
+"file": "yard.mp3",
+"piece": "signal-to-noise",
+"dur": 194.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -19,
+"peakAt": 121.5,
+"lra": 11.3,
+"in": 24
+},
+"cross": {
+"file": "cross.mp3",
+"piece": "echoes",
+"dur": 235.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -18.5,
+"peakAt": 155.5,
+"lra": 15.7
+},
+"lament": {
+"file": "lament.mp3",
+"piece": "what-we-dont-say",
+"dur": 214.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -20.5,
+"peakAt": 198.5,
+"lra": 7.4
+},
+"dawn": {
+"file": "dawn.mp3",
+"piece": "wayfarer",
+"dur": 157.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -16.5,
+"peakAt": 120.5,
+"lra": 16.3
+},
+"shore": {
+"file": "shore.mp3",
+"piece": "i-walk-with-ghosts",
+"dur": 215.0,
+"loop": true,
+"loopIn": 0.0,
+"lufs": -19,
+"peakAt": 161.0,
+"lra": 8.7
+},
+"finale": {
+"file": "finale.mp3",
+"piece": "where-stars-fall",
+"dur": 178.0,
+"loop": false,
+"loopIn": 0.0,
+"lufs": -16,
+"peakAt": 152.5,
+"lra": 5.8
+},
+"stings": {
+"blink1": {
+"file": "sting_blink1.mp3",
+"dur": 4.45
+},
+"blink2": {
+"file": "sting_blink2.mp3",
+"dur": 4.43
+},
+"blink3": {
+"file": "sting_blink3.mp3",
+"dur": 4.43
+},
+"blink4": {
+"file": "sting_blink4.mp3",
+"dur": 4.46
+},
+"memory": {
+"file": "sting_memory.mp3",
+"dur": 6.6
+},
+"open": {
+"file": "sting_open.mp3",
+"dur": 5.81
+},
+"low": {
+"file": "sting_low.mp3",
+"dur": 5.97
+}
+}
+}

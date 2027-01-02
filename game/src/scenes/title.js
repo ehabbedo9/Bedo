@@ -1,0 +1,1 @@
+export default { title: 'شهود النور', shots: ['t'], async run(d, { audio, stage }) { stage.reset(); stage.shot('t', { drift: 60, z: 1.04, z2: 1.16 }); stage.weather(['dust', 0.5, [1, 0.8, 0.55]]); audio.mix({ wind: 0.5, birds: 0.35 }); audio.play('title'); await d.open(); await d.until(() => false); } };

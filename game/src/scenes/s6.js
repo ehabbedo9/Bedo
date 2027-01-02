@@ -1,0 +1,15 @@
+import { J, YOU, inner } from './lib.js';
+export default {
+  title: 'العُلّيّة', verse: 'وَلَمَّا كَانَ الْمَسَاءُ اتَّكَأَ مَعَ الِاثْنَيْ عَشَرَ.', ref: 'متى ٢٦: ٢٠', say: 'وهذه الليلة… لم يحكِها بطرس يومًا إلا وبكى.', old: ['f3', 0.6, { exposure: 0.95 }], mood: 'supper', shots: ['6a', '6b', '6c', '6d', '6e', '6f', '6g', '6h', '6i', '6j'],
+  async run(d, { audio, stage: s }) {
+    const j = J(), table = (o) => d.shot('6b', { mix: 1.2, ...o }); s.reset({ flick: 0.6 }); s.weather(['dust', 0.35, [1, 0.7, 0.4]]); s.shot('6a'); audio.mix({ room: 1, fire: 0.1 }); audio.play('supper'); await d.wait(0.4); audio.pour(2.2); await d.wait(1); await d.open(); await d.wait(1.4);
+    await d.think('اسمي سمعان بطرس. والمعلّم جاثٍ أمامي، يغسل قدميّ.'); await d.say({ ...YOU, gold: true }, 'يَا سَيِّدُ، أَنْتَ تَغْسِلُ رِجْلَيَّ!', { ref: 'يوحنا ١٣: ٦' }); await d.say(j, 'لَسْتَ تَعْلَمُ أَنْتَ الْآنَ مَا أَنَا أَصْنَعُ، وَلَكِنَّكَ سَتَفْهَمُ فِيمَا بَعْدُ', { ref: 'يوحنا ١٣: ٧' }); audio.pour(1.4); await d.think('خجلتُ، ولم أسحب قدميّ.');
+    await d.blink(async () => { s.shot('6b', { z: 1.0, z2: 1.1 }); }, { hint: 'ارمِش' }); audio.mix({ room: 1, fire: 0.1, crowd: 0.1 }); await d.wait(1.6); await d.shot('6c', { mix: 1.6 }); await d.say(j, 'الْحَقَّ أَقُولُ لَكُمْ: إِنَّ وَاحِدًا مِنْكُمْ يُسَلِّمُنِي', { ref: 'متى ٢٦: ٢١' }); audio.mix({ room: 1 }, 1); await table();
+    await d.seek([{ at: s.mark('6b', 0), label: 'يوحنا', see: async () => { await d.shot('6d', { mix: 0.9 }); await d.say({ n: 'يوحنا', on: true, gold: true }, 'هَلْ أَنَا هُوَ يَارَبُّ؟', { ref: 'متى ٢٦: ٢٢' }); await table(); } }, { at: s.mark('6b', 1), label: 'يهوذا', see: async () => { await d.shot('6e', { mix: 1.2 }); await d.think('لم يرفع عينيه عن الطبق.'); await d.wait(0.8); await table(); } }]); await d.think('سألناه كلنا. وأنا أيضًا سألته، وخفتُ من الجواب.');
+    await d.blink(async () => { audio.step(0.2); s.shot('6f'); }, { min: 0.8, hint: 'ارمِش' }); await d.wait(0.8); await d.tap({ at: s.mark('6f', 0), label: 'مكان فارغ' }); await d.think('خرج يهوذا. وكان ليلًا.');
+    await d.shot('6g', { mix: 2, z: 1.0, z2: 1.12 }); audio.swell(3.2, 3); await d.wait(4.6); audio.bread(); await d.wait(0.6); await d.shot('6h', { mix: 1.4 }); await d.say(j, 'خُذُوا كُلُوا. هَذَا هُوَ جَسَدِي', { ref: 'متى ٢٦: ٢٦' }); d.keep('s6'); await d.tap({ at: s.mark('6h', 0), label: 'خُذ' }); await d.wait(0.6);
+    await d.shot('6i', { mix: 1.6 }); await d.wait(0.8); await d.say(j, 'اشْرَبُوا مِنْهَا كُلُّكُمْ،', { ref: 'متى ٢٦: ٢٧' }); await d.say(j, 'لِأَنَّ هَذَا هُوَ دَمِي الَّذِي لِلْعَهْدِ الْجَدِيدِ الَّذِي يُسْفَكُ مِنْ أَجْلِ كَثِيرِينَ لِمَغْفِرَةِ الْخَطَايَا.', { ref: 'متى ٢٦: ٢٨' });
+    await table({ z: 1.12 }); await d.think('لم أفهم. حفظتُ الكلمات، وفهمتُها بعد ثلاثة أيام.'); await d.shot('6j', { mix: 1.8 }); await d.say(j, 'وَصِيَّةً جَدِيدَةً أَنَا أُعْطِيكُمْ: أَنْ تُحِبُّوا بَعْضُكُمْ بَعْضًا.', { ref: 'يوحنا ١٣: ٣٤' });
+    await d.blink(null, { hint: 'احفظ هذه الليلة، ثم ارمِش', lines: [inner('لو عرفتُ أنها الليلة الأخيرة، لما رمشتُ أبدًا.', 2.2)] }); await d.fade(1, 0.4);
+  },
+};
